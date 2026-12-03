@@ -1,3 +1,5 @@
+#!/bin/bash
+
 # Common Profile
 #------------------------------------------------
 # Source this file from .bashrc and .zshrc
@@ -39,7 +41,7 @@ fi
 
 if command -v go >/dev/null 2>&1; then
 	PATH=$PATH:$(go env GOPATH)/bin
-if [ -d "/usr/local/go/bin" ]; then
+	if [ -d "/usr/local/go/bin" ]; then
 		PATH=$PATH:/usr/local/go/bin
 	fi
 	export PATH
