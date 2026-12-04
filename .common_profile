@@ -1,7 +1,5 @@
 #!/bin/bash
 
-set +x
-
 # Common Profile
 #------------------------------------------------
 # Source this file from .bashrc and .zshrc

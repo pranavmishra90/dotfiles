@@ -1,7 +1,5 @@
 #!/bin/bash
 
-set +e
-
 export LOG_FILE=/dev/null
 
 source "$YADM_ROOT/functions/bash-logger.bash"
@@ -49,7 +47,6 @@ save_user_ssh_cert() {
 }
 
 validate_user_ssh_cert() {
-	set -ex
   TEMP_CERT_FILE="/tmp/$(whoami)-ssh-cert.pub"
 
   # If there is a SSH certificate in the agent, save it to a temp file and check if it needs renewal
