@@ -1,3 +1,10 @@
+#!/usr/bin/env python3
+# /// script
+# dependencies = [
+#   "pytest",
+# ]
+# ///
+
 from __future__ import annotations
 
 import os
@@ -5,7 +12,6 @@ import subprocess
 from pathlib import Path
 
 import pytest
-
 
 TEST_DIR = Path(__file__).resolve().parent
 TEST_SHELL = TEST_DIR / "test-ssh.sh"
