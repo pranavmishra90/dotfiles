@@ -1,12 +1,13 @@
 #!/bin/bash
 
+set -eo pipefail
+
 ### Example Usage
-# ~/yadm/scripts/gen-long-cert.sh
+# ~/.local/bin/gen-long-cert
 
 # CERT_NAME=gatus
 # DOMAIN_URL=status.int.mishracloud.com
 # DURATION_YRS=3
-
 
 generate_cert_inputs() {
   if [ -z "$CERT_NAME" ]; then
@@ -17,18 +18,47 @@ generate_cert_inputs() {
     read -p "Please enter the DOMAIN_URL: " DOMAIN_URL
   fi
 
-  if [ -z "$DURATION_YRS" ]; then
-    read -p "Please enter the duration in YRS [default: 3]: " DURATION_YRS
-    if [ -z "$DURATION_YRS" ]; then
-      DURATION_YRS=3
+	if [ -z "$ACCEPT_DEFAULTS" ]; then
+		if [ -z "$DURATION_YRS" ]; then
+			read -p "Please enter the duration in YRS [default: 3]: " DURATION_YRS
+			if [ -z "$DURATION_YRS" ]; then
+				DURATION_YRS=3
+			fi
+		fi
+	else
+		DURATION_YRS=0.1
+	fi
+  # Convert years to hours
+  duration_hours=$(echo "$DURATION_YRS * 365 * 24" | bc)
+
+	# Concatenate the three values, each on its own line, then read them into SANS
+	read -ra SANS <<< "$(hostname)
+	$(hostname -f)
+	$(hostname -s).int.mishracloud.com"
+
+	# Now split the IP line separately and append
+	read -ra IPSANS <<< "$(hostname -I)"
+	SANS+=("${IPSANS[@]}")
+
+  echo "Default SANs based on the current host:"
+  for san in "${SANS[@]}"; do
+    echo "  - $san"
+  done
+
+
+  if [ -z "$ACCEPT_DEFAULTS" ]; then
+    read -p "Accept default SANs? (y/N): " default_sans
+    if [[ ! "$default_sans" =~ ^[Yy]$ ]]; then
+      SANS=()
     fi
   fi
-  # Convert years to hours
-  duration_hours=$((DURATION_YRS * 365 * 24))
 
-  read -p "Do you want to add additional SANs? (y/N): " add_sans
 
-  SANS=()
+  if [ -z "$ACCEPT_DEFAULTS" ]; then
+    read -p "Do you want to add additional SANs? (y/N): " add_sans
+	else
+		add_sans="N"
+  fi
 
   if [[ "$add_sans" =~ ^[Yy]$ ]]; then
     while true; do
@@ -44,26 +74,73 @@ generate_cert_inputs() {
   for san in "${SANS[@]}"; do
     SAN_ARGS+=(--san "$san")
   done
-  
-  OUTPUT_DIR=/home/pranav/docker/mishracloud/step-ca/long-certificates/$CERT_NAME
 
-  echo "Current output directory is: $OUTPUT_DIR"
-  read -p "Is this output directory acceptable? (Y/n): " dir_ok
-  if [[ "$dir_ok" =~ ^[Nn]$ ]]; then
-    read -p "Please enter a new output directory: " OUTPUT_DIR
+	DEFAULT_OUTPUT_DIR="/etc/step/certs/$CERT_NAME"
+	OUTPUT_DIR=${OUTPUT_DIR:-${DEFAULT_OUTPUT_DIR}}
+
+	echo "Current output directory is: $OUTPUT_DIR"
+
+  if [ -z "$ACCEPT_DEFAULTS" ]; then
+    read -p "Is this output directory acceptable? (Y/n): " dir_ok
+    if [[ "$dir_ok" =~ ^[Nn]$ ]]; then
+      read -p "Please enter a new output directory: " OUTPUT_DIR
+    fi
   fi
 
 }
 
+check_machine_bootstrap() {
+	PROVISIONER_PASSWORD_FILE=${PROVISIONER_PASSWORD_FILE:-"/etc/step-ca/secrets/machine-bootstrap-password"}
 
+	if [ ! -f "$PROVISIONER_PASSWORD_FILE" ]; then
+		return 1
+	fi
+}
+
+determine_provisioner() {
+
+	if check_machine_bootstrap; then
+		PROVISIONER="machine-bootstrap"
+	else
+		PROVISIONER="pranavmishra@protonmail.com"
+	fi
+	PROVISIONER_STRING=""
+
+	if [ $PROVISIONER = "machine-bootstrap" ]; then
+		PROVISIONER_STRING="--provisioner=$PROVISIONER --provisioner-password-file=$PROVISIONER_PASSWORD_FILE"
+	fi
+
+	echo "$PROVISIONER_STRING"
+}
+
+test_write_output_dir() {
+	echo "$DOMAIN_URL" > "$OUTPUT_DIR/.test_write_permission" || exit 1
+	# cat "$OUTPUT_DIR/.test_write_permission" || exit 1
+	cat "$OUTPUT_DIR/.test_write_permission" | grep -q "$DOMAIN_URL" || exit 1
+
+	rm "$OUTPUT_DIR/.test_write_permission" || exit 1
+}
 
 
 generate_certs() {
+
   mkdir -p "$OUTPUT_DIR"
-  step ca certificate "$DOMAIN_URL" "$OUTPUT_DIR/$CERT_NAME.crt" "$OUTPUT_DIR/$CERT_NAME.key" --not-after="${duration_hours}h" --san "$DOMAIN_URL" "${SAN_ARGS[@]}"
-  
-  cd "$OUTPUT_DIR"
-  ls -lah
+	test_write_output_dir || exit 1
+
+	PROVISIONER_STRING="$(determine_provisioner)"
+
+	STEP_COMMAND_STRING=$(echo "$DOMAIN_URL" "$OUTPUT_DIR/$CERT_NAME.crt" "$OUTPUT_DIR/$CERT_NAME.key" $PROVISIONER_STRING --not-after="${duration_hours}h" --san "$DOMAIN_URL" "${SAN_ARGS[@]}")
+
+	if [ "$ACCEPT_DEFAULTS" ]; then
+		STEP_COMMAND_STRING+=" --force"
+	fi
+
+	step ca certificate $STEP_COMMAND_STRING || exit 1
+
+  # step ca certificate "$DOMAIN_URL" "$OUTPUT_DIR/$CERT_NAME.crt" "$OUTPUT_DIR/$CERT_NAME.key" --not-after="${duration_hours}h" --san "$DOMAIN_URL" "${SAN_ARGS[@]}" "$PROVISIONER_STRING" || exit 1
+
+  ls -lah "$OUTPUT_DIR"
+
 }
 
 echo "=================================================================="
@@ -72,10 +149,10 @@ echo "=================================================================="
 echo
 
 # Gather inputs from the user variables are not set
-generate_cert_inputs
+generate_cert_inputs || exit 1
 
 echo
-echo 
+echo
 echo "=================================================================="
 echo "Preparing to generate a certificate with the following details:"
 echo "Certificate files to be generated: $CERT_NAME.crt and $CERT_NAME.key"
@@ -87,16 +164,31 @@ echo "=================================================================="
 echo
 
 
-# Generate the certificates if the user agrees
-echo -e "\e[32mWould you like to proceed with certificate generation? (Y/n):\e[0m"
-read proceed
 
-
-if [[ -z "$proceed" || "$proceed" =~ ^[Yy]$ ]]; then
-  generate_certs
+if [ "$ACCEPT_DEFAULTS" ]; then
+	generate_certs || exit 1
 else
-  echo "Certificate generation aborted."
-  exit 0
+ # Generate the certificates if the user agrees
+	echo -e "\e[32mWould you like to proceed with certificate generation? (Y/n):\e[0m"
+	read proceed
+
+	if [[ -z "$proceed" || "$proceed" =~ ^[Yy]$ ]]; then
+		generate_certs || exit 1
+	else
+		echo "Certificate generation aborted."
+		exit 0
+	fi
+fi
+
+if [ -f "$OUTPUT_DIR/$CERT_NAME.crt" ] && [ -f "$OUTPUT_DIR/$CERT_NAME.key" ]; then
+	echo ""
+else
+	if $OUTPUT_DIR/$CERT_NAME.crt | step certificate inspect --short > /dev/null 2>&1; then
+		echo ""
+	else
+		echo "Certificate generation failed. Please check the error messages above."
+		exit 1
+	fi
 fi
 
 # Display the generated certificate details
@@ -105,6 +197,8 @@ echo "=================================================================="
 echo -e "\e[32mCertificate generation completed successfully!\e[0m"
 echo "Certificate files are located in: $OUTPUT_DIR"
 echo
+echo "Certificate details:"
 cat $OUTPUT_DIR/$CERT_NAME.crt | step certificate inspect --short
 echo
 echo "=================================================================="
+
