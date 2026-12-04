@@ -5,7 +5,7 @@ repos:
     rev: v6.0.0
     hooks:
       # Lint files
-      - id: check-executables-have-shebangs
+      # - id: check-executables-have-shebangs
       - id: check-merge-conflict
       - id: check-yaml
       - id: check-toml

@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set +x
+
 # Common Profile
 #------------------------------------------------
 # Source this file from .bashrc and .zshrc
@@ -66,19 +68,27 @@ export STACK_DEPLOY_DETACHED=true
 export UV_SYSTEM_CERTS=1
 
 # YADM
-if [ -z "${YADM_TEST:-}" ]; then
+export YADM_TEST=${YADM_TEST:-0}
+
+if [ "${YADM_TEST}" -eq 0 ]; then
   export YADM_ROOT="$HOME/yadm"
   export YADM_CUSTOM_DEBUG=0
-
 else
   yadm_test_root="$(git rev-parse --show-toplevel 2>/dev/null)"
   if [ -n "$yadm_test_root" ]; then
-    export YADM_ROOT="$yadm_test_root"
+    export YADM_ROOT="$yadm_test_root/yadm"
+		export YADM_CUSTOM_DEBUG=1
   else
     export YADM_ROOT="$HOME/yadm"
+		export YADM_CUSTOM_DEBUG=0
   fi
-  export YADM_CUSTOM_DEBUG=1
 fi
+
+verbose_echo() {
+	if [ "${YADM_CUSTOM_DEBUG}" = "1" ]; then
+		echo "$@"
+	fi
+}
 
 # Load secrets
 if [ -f ~/.shell_secrets ]; then
@@ -215,7 +225,20 @@ if [ "$CURRENT_KEYS" = "The agent has no identities." ]; then
 else
     echo "SSH key comments:"
     ssh-add -l | cut -d ' ' -f3-
+
 fi
+
+source "$YADM_ROOT/functions/ssh/ssh-certificates.lib.bash"
+
+if command -v validate_user_ssh_cert >/dev/null 2>&1; then
+	if [ ! "$(validate_user_ssh_cert)" = "0" ]; then
+	echo "Getting a new SSH certificate with step-login..."
+	step-login
+	fi
+else
+	echo "ERROR:validate_user_ssh_cert function not found. Please check the script."
+fi
+
 
 # Git
 #------------------------------------------------
