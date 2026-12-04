@@ -1,7 +1,6 @@
 #!/bin/bash
 
 step-login() {
-  #set -x
   username="${1:-$USER}"
 
   if [ ! "$username" = "pranav" ]; then

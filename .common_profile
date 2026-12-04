@@ -228,14 +228,14 @@ fi
 
 source "$YADM_ROOT/functions/ssh/ssh-certificates.lib.bash"
 
-if command -v validate_user_ssh_cert >/dev/null 2>&1; then
-	if [ ! "$(validate_user_ssh_cert)" = "0" ]; then
-	echo "Getting a new SSH certificate with step-login..."
-	step-login
-	fi
-else
-	echo "ERROR:validate_user_ssh_cert function not found. Please check the script."
-fi
+# if command -v validate_user_ssh_cert >/dev/null 2>&1; then
+# 	if [ ! "$(validate_user_ssh_cert)" = "0" ] || [ $? -eq 0 ]; then
+# 	echo "Getting a new SSH certificate with step-login..."
+# 	step-login
+# 	fi
+# else
+# 	echo "ERROR:validate_user_ssh_cert function not found. Please check the script."
+# fi
 
 
 # Git
