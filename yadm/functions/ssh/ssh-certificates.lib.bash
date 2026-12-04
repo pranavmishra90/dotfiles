@@ -47,6 +47,7 @@ save_user_ssh_cert() {
 }
 
 validate_user_ssh_cert() {
+	set +e
   TEMP_CERT_FILE="/tmp/$(whoami)-ssh-cert.pub"
 
   # If there is a SSH certificate in the agent, save it to a temp file and check if it needs renewal
