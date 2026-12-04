@@ -43,6 +43,7 @@ def test_start_ssh_agent_matrix(shell_name: str, shell_bin: str) -> None:
         env=env,
         text=True,
         capture_output=True,
+        check=False,
     )
 
     assert result.returncode == 0, result.stderr or result.stdout

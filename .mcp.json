@@ -1,0 +1,21 @@
+{
+	"mcpServers": {
+		"tirith-gateway": {
+			"type": "stdio",
+			"command": "/usr/bin/tirith",
+			"args": [
+				"gateway",
+				"run",
+				"--upstream-bin",
+				"/usr/bin/tirith",
+				"--upstream-arg",
+				"mcp-server",
+				"--config",
+				"/home/pranav/.config/tirith/gateway.yaml"
+			],
+			"tools": [
+				"*"
+			]
+		}
+	}
+}
