@@ -40,15 +40,15 @@ if [ -d "$HOME/.local/bin" ]; then
 fi
 
 if command -v go >/dev/null 2>&1; then
-	PATH=$PATH:$(go env GOPATH)/bin
-	if [ -d "/usr/local/go/bin" ]; then
-		PATH=$PATH:/usr/local/go/bin
-	fi
-	export PATH
+  PATH=$PATH:$(go env GOPATH)/bin
+  if [ -d "/usr/local/go/bin" ]; then
+    PATH=$PATH:/usr/local/go/bin
+  fi
+  export PATH
 fi
 
 if [ -d "$HOME/.TinyTeX/bin/x86_64-linux" ]; then
-	export PATH=$PATH:$HOME/.TinyTeX/bin/x86_64-linux
+  export PATH=$PATH:$HOME/.TinyTeX/bin/x86_64-linux
 fi
 
 # Environment Variables
@@ -75,17 +75,17 @@ else
   yadm_test_root="$(git rev-parse --show-toplevel 2>/dev/null)"
   if [ -n "$yadm_test_root" ]; then
     export YADM_ROOT="$yadm_test_root/yadm"
-		export YADM_CUSTOM_DEBUG=1
+    export YADM_CUSTOM_DEBUG=1
   else
     export YADM_ROOT="$HOME/yadm"
-		export YADM_CUSTOM_DEBUG=0
+    export YADM_CUSTOM_DEBUG=0
   fi
 fi
 
 verbose_echo() {
-	if [ "${YADM_CUSTOM_DEBUG}" = "1" ]; then
-		echo "$@"
-	fi
+  if [ "${YADM_CUSTOM_DEBUG}" = "1" ]; then
+    echo "$@"
+  fi
 }
 
 # Load secrets
@@ -153,7 +153,7 @@ if [ -d "$YADM_ROOT/functions" ]; then
         setopt local_options null_glob
     fi
 
-		LIST_OF_FUNCTION_FILES=$(find "$YADM_ROOT/functions" -iname "*.bash")
+    LIST_OF_FUNCTION_FILES=$(find "$YADM_ROOT/functions" -iname "*.bash")
 
     for rc in $LIST_OF_FUNCTION_FILES; do
         [ -f "$rc" ] || continue
@@ -244,7 +244,7 @@ elif [ $(echo "$CURRENT_KEYS" | grep -c "ssh-ed25519-cert-v01@openssh.com") -lt 
 # Case 4: SSH keys and certificate already in agent
 else
 	echo "SSH Agent Contents:"
-    ssh-add -l | cut -d ' ' -f3-
+	ssh-add -l | cut -d ' ' -f3-
 fi
 
 # Validate the agent once again
@@ -297,15 +297,15 @@ fi
 # fzv
 
 if [ -n "$BASH_VERSION" ]; then
-	if command -v fzv >/dev/null 2>&1; then
-		eval "$(fzv init bash)"
-	fi
+  if command -v fzv >/dev/null 2>&1; then
+    eval "$(fzv init bash)"
+  fi
 elif [ -n "$ZSH_VERSION" ]; then
-	if command -v fzv >/dev/null 2>&1; then
-		eval "$(fzv init zsh)"
-	fi
+  if command -v fzv >/dev/null 2>&1; then
+    eval "$(fzv init zsh)"
+  fi
 else
-		echo "Unable to initialize fzv: Unknown shell"
+    echo "Unable to initialize fzv: Unknown shell"
 fi
 
 # System setup
