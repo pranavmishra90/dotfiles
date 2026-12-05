@@ -22,7 +22,13 @@ save_user_ssh_cert() {
   CURRENT_SSH_PUBKEYS=$(ssh-add -L 2>/dev/null)
   TEMP_CERT_FILE="/tmp/$(whoami)-ssh-cert.pub"
 
-  check_agent_user_cert
+	# Clear the temp file if it exists
+	if [ -f "$TEMP_CERT_FILE" ]; then
+    rm "$TEMP_CERT_FILE"
+  fi
+
+	# Check if the agent has a user SSH certificate
+  check_agent_user_cert > /dev/null 2>&1
 
   if [ $? -eq 0 ]; then
     FIRST_SSH_USER_CERT=$(echo "$CURRENT_SSH_PUBKEYS" | grep "ssh-ed25519-cert-v01@openssh.com" | head -n 1)
@@ -35,7 +41,7 @@ save_user_ssh_cert() {
         echo "$FIRST_SSH_USER_CERT" > "$TEMP_CERT_FILE"
       else
         verbose_echo "The certificate present in the agent is the same as the one in $TEMP_CERT_FILE. No update needed."
-				return 0
+        return 0
       fi
     fi
     # If the temp file doesn't exist, create it
@@ -47,7 +53,6 @@ save_user_ssh_cert() {
 }
 
 validate_user_ssh_cert() {
-	set +e
   TEMP_CERT_FILE="/tmp/$(whoami)-ssh-cert.pub"
 
   # If there is a SSH certificate in the agent, save it to a temp file and check if it needs renewal
@@ -61,7 +66,7 @@ validate_user_ssh_cert() {
 
   if [ "$NEEDS_RENEWAL" = "1" ]; then
     echo "SSH certificate is valid and does not need renewal."
-		return 0
+    return 0
   elif [ "$NEEDS_RENEWAL" = "0" ]; then
     logger WARN "SSH certificate needs renewal."
     return 1

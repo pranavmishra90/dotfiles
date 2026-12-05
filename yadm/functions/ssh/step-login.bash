@@ -3,7 +3,7 @@
 step-login() {
   username="${1:-$USER}"
 
-  if [ ! "$username" = "pranav" ]; then
+  if [ "$username" = "pranav" ]; then
     principals=(
       "pranav"
       "person/pranav"
@@ -25,25 +25,27 @@ step-login() {
   provisioner=""
   provisioner_password_file=""
 
-
-
-  if [ -f "/etc/step-ca/secrets/machine-bootstrap-password" ] && [ ! "$username" = "pranav" ]; then
+  if [ -f "/etc/step-ca/secrets/machine-bootstrap-password" ]; then
     provisioner="machine-bootstrap"
     provisioner_password_file="/etc/step-ca/secrets/machine-bootstrap-password"
   fi
 
   echo "Signing SSH certificate for user: $username with principals: ${principals[*]} and provisioner: $provisioner"
 
-  if [ ! "$provisioner" = "machine-bootstrap" ]; then
-    step ssh certificate --sign --force "${principal_args[@]}" --provisioner=$provisioner --provisioner-password-file=$provisioner_password_file --private-key ~/.ssh/id_ed25519 "$username" ~/.ssh/id_ed25519.pub
+	ADDITIONAL_ARGS=(
+		--comment="StepCA_${username}"
+	)
+
+  if [ "$provisioner" = "machine-bootstrap" ]; then
+    step ssh certificate --sign --force "${principal_args[@]}" --provisioner=$provisioner --provisioner-password-file=$provisioner_password_file --private-key ~/.ssh/id_ed25519 "${ADDITIONAL_ARGS[@]}" "$username" ~/.ssh/id_ed25519.pub || exit 1
   else
-    step ssh certificate --sign --force "${principal_args[@]}" --private-key ~/.ssh/id_ed25519 "$username" ~/.ssh/id_ed25519.pub
+    step ssh certificate --sign --force "${principal_args[@]}" --private-key ~/.ssh/id_ed25519 "${ADDITIONAL_ARGS[@]}" "$username" ~/.ssh/id_ed25519.pub || exit 1
   fi
+}
 
-  step ssh inspect ~/.ssh/id_ed25519-cert.pub
-
-  if [ -d /mnt/c/Users/pmish/.ssh ]; then
-    echo "Copying SSH certificate to Windows path"
-    cp ~/.ssh/id_ed25519-cert.pub /mnt/c/Users/pmish/.ssh/id_ed25519-cert.pub
-  fi
+copy_ssh_cert_to_windows() {
+	if [ -d /mnt/c/Users/pmish/.ssh ] && [ -f ~/.ssh/id_ed25519-cert.pub ]; then
+		echo "Copying SSH certificate to Windows path"
+		cp ~/.ssh/id_ed25519-cert.pub /mnt/c/Users/pmish/.ssh/id_ed25519-cert.pub
+	fi
 }

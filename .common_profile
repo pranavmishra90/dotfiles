@@ -215,28 +215,40 @@ if [ -f "$YADM_ROOT/functions/ssh/start-ssh-agent.lib.bash" ]; then
   fi
 fi
 
-CURRENT_KEYS=$(ssh-add -L 2>/dev/null)
-
-if [ "$CURRENT_KEYS" = "The agent has no identities." ]; then
-    echo "No SSH keys loaded. Loading keys with ssh-add"
-    ssh-add
-else
-    echo "SSH key comments:"
-    ssh-add -l | cut -d ' ' -f3-
-
-fi
-
 source "$YADM_ROOT/functions/ssh/ssh-certificates.lib.bash"
 
-# if command -v validate_user_ssh_cert >/dev/null 2>&1; then
-# 	if [ ! "$(validate_user_ssh_cert)" = "0" ] || [ $? -eq 0 ]; then
-# 	echo "Getting a new SSH certificate with step-login..."
-# 	step-login
-# 	fi
-# else
-# 	echo "ERROR:validate_user_ssh_cert function not found. Please check the script."
-# fi
+CURRENT_KEYS=$(ssh-add -L 2>/dev/null || true)
 
+# Add keys and certificates to the agent
+# Case 1: No keys loaded in the agent
+if [ $(echo "$CURRENT_KEYS" | wc -l) -eq 1 ] && [ "$CURRENT_KEYS" = "The agent has no identities." ]; then
+	echo "The SSH agent has no keys or certificates loaded."
+
+	# Case 2: No keys in agent, but keys and certificate exist on disk
+	if [ -f ~/.ssh/id_ed25519-cert.pub ] && [ -f ~/.ssh/id_ed25519.pub ]; then
+		# Case 2.1: Certificate exists on disk, but needs renewal
+		if step ssh needs-renewal ~/.ssh/id_ed25519-cert.pub; then
+			echo "SSH certificate needs renewal. Renewing..."
+			step-login
+		else
+		# Case 2.2: Certificate on disk is valid, add it to the agent
+			echo "Detected a valid SSH certificate on disk. Adding key and certificate to the agent."
+			ssh-add ~/.ssh/id_ed25519
+		fi
+	fi
+
+# Case 3: SSH keys in agent, no certificate in agent, no certificate on disk
+elif [ $(echo "$CURRENT_KEYS" | grep -c "ssh-ed25519-cert-v01@openssh.com") -lt 1 ]; then
+	step-login
+
+# Case 4: SSH keys and certificate already in agent
+else
+	echo "SSH Agent Contents:"
+    ssh-add -l | cut -d ' ' -f3-
+fi
+
+# Validate the agent once again
+validate_user_ssh_cert >/dev/null 2>&1 || step-login
 
 # Git
 #------------------------------------------------
