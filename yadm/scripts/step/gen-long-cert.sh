@@ -38,10 +38,8 @@ generate_cert_inputs() {
   # Convert years to hours and round down to an integer
   duration_hours=$(awk -v years="$DURATION_YRS" 'BEGIN { printf "%d", years * 365 * 24 }')
 
-  # Concatenate the three values, each on its own line, then read them into SANS
-  read -ra SANS <<< "$(hostname)
-  $(hostname -f)
-  $(hostname -s).int.mishracloud.com"
+  # Concatenate the three values into a SANS array
+  SANS=("$(hostname)" "$(hostname -f)" "$(hostname -s).int.mishracloud.com")
 
   # Now split the IP line separately and append
   read -ra IPSANS <<< "$(hostname -I)"
