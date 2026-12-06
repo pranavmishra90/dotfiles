@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+      - master
+      - develop
       - 'ci/*'
   workflow_dispatch:
 
@@ -17,14 +19,12 @@ jobs:
   continuous-integration:
     name: Continuous Integration
     runs-on: ubuntu-latest
-    container: 
+    container:
       image: ghcr.io/pranavmishra90/dotfiles-devcontainer:latest
       credentials:
         username: pranavmishra90
         password: ${{ secrets.GHCR_PAT }}
-    
-    if: forgejo.repository == 'pranavmishra90/dotfiles'
-    
+
     steps:
       # Note: we need to checkout the repository at the workflow sha in case during the workflow
       # the branch was updated. To keep PSR working with the configured release branches,
@@ -34,7 +34,7 @@ jobs:
         with:
           fetch-depth: 1
           ref: ${{ github.sha }}
-          
+
       - name: Setup | Force correct release branch on workflow SHA
         run: |
           git checkout -B ${{ github.ref_name }}
@@ -100,12 +100,17 @@ jobs:
       - name: Yadm clone
         run: |
           set -x
+          if [ -z $FORGEJO_ACTIONS ]; then
+            echo "FORGEJO_ACTIONS is not set. Running in GitHub Actions environment."
+            exit 1
+          else
+            echo "FORGEJO_ACTIONS is set to $FORGEJO_ACTIONS. Running in Forgejo Actions environment."
+          fi
           echo "User: $(whoami). id: $(id)"
           echo "Cloning yadm repository..."
           yadm clone https://github.com/pranavmishra90/dotfiles --no-bootstrap
 
           bash -c .config/yadm/bootstrap.d/01-step-ca
         env:
-          FORGEJO_ACTION: true
           MACHINE_BOOTSTRAP: ${{ secrets.MACHINE_BOOTSTRAP }}
           DEBIAN_FRONTEND: noninteractive

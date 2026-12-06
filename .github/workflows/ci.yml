@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - master
+      - develop
       - 'ci/*'
   workflow_dispatch:
 
@@ -19,8 +20,6 @@ jobs:
     name: Continuous Integration
     runs-on: ubuntu-latest
 
-    if: forgejo.repository == 'pranavmishra90/dotfiles'
-
     steps:
       # Note: we need to checkout the repository at the workflow sha in case during the workflow
       # the branch was updated. To keep PSR working with the configured release branches,
@@ -29,6 +28,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          tags: true
+          submodules: false
           ref: ${{ github.sha }}
 
       - name: Setup | Force correct release branch on workflow SHA
