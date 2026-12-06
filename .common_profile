@@ -34,23 +34,24 @@ echo -ne "\033]0;$server_name\a"
 # Add the user's local binaries to the PATH
 # if not already present
 
-
 if [ -d "$HOME/.local/bin" ]; then
   export PATH=$HOME/.local/bin:$PATH
 fi
 
+# Go
+if [ -d "/usr/local/go/bin" ]; then
+  PATH=$PATH:/usr/local/go/bin
+fi
+
 if command -v go >/dev/null 2>&1; then
   PATH=$PATH:$(go env GOPATH)/bin
-  if [ -d "/usr/local/go/bin" ]; then
-    PATH=$PATH:/usr/local/go/bin
-  fi
   export PATH
 fi
 
+# LaTeX
 if [ -d "$HOME/.TinyTeX/bin/x86_64-linux" ]; then
   export PATH=$PATH:$HOME/.TinyTeX/bin/x86_64-linux
 fi
-
 # Environment Variables
 #------------------------------------------------
 export EDITOR='nano'
