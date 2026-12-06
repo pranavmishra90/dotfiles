@@ -10,8 +10,8 @@ filter:
 
 
 llm:
-  model: "gemma4:e2b"
-  fallback_model: "nvidia/nemotron-3.5-lightning-30b-a3b"
+  model: "nvidia/nemotron-3.5-lightning-30b-a3b"
+  fallback_model: "gemma4:e2b"
   indexing_model: "nvidia/nemotron-3.5-lightning-30b-a3b"
   review_model: "nvidia/nemotron-3.5-lightning-30b-a3b"
   security_model: "nvidia/nemotron-3.5-lightning-30b-a3b"
