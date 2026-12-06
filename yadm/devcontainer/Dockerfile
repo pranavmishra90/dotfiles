@@ -28,3 +28,5 @@ WORKDIR /home/pranav
 ENV NPM_CONFIG_PREFIX=/home/pranav/.npm-global
 
 ENV PATH=$PATH:/home/pranav/.npm-global/bin
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 CMD curl -I https://github.com || exit 1
