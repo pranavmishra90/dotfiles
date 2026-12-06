@@ -16,6 +16,12 @@ generate_cert_inputs() {
 
   if [ -z "$DOMAIN_URL" ]; then
     read -p "Please enter the DOMAIN_URL: " DOMAIN_URL
+
+		SANITIZED_DOMAIN_URL="${DOMAIN_URL//[^a-zA-Z0-9.\-:]/}"
+		if [ -z "$SANITIZED_DOMAIN_URL" ]; then
+			echo "Error: Invalid DOMAIN_URL"
+			exit 1
+		fi
   fi
 
   if [ -z "$ACCEPT_DEFAULTS" ]; then
@@ -26,6 +32,7 @@ generate_cert_inputs() {
       fi
     fi
   else
+		# Default duration is 1 week
     DURATION_YRS=0.01923
   fi
   # Convert years to hours and round down to an integer
@@ -71,12 +78,18 @@ generate_cert_inputs() {
     done
   fi
 
-  SAN_ARGS=()
+	SANITIZED_SANS=()
   for san in "${SANS[@]}"; do
-    SAN_ARGS+=(--san "$san")
+    SANITIZED_SAN="${san//[^a-zA-Z0-9.\-:]/}"
+    if [ -n "$SANITIZED_SAN" ]; then
+      SANITIZED_SANS+=("$SANITIZED_SAN")
+    fi
   done
 
-  echo SAN_ARGS: "${SAN_ARGS[@]}"
+  SAN_ARGS=()
+  for san in "${SANITIZED_SANS[@]}"; do
+    SAN_ARGS+=(--san "$san")
+  done
 
   DEFAULT_OUTPUT_DIR="/etc/step/certs/$CERT_NAME"
 
@@ -147,15 +160,18 @@ generate_certs() {
 
   PROVISIONER_STRING="$(determine_provisioner)"
 
-  STEP_COMMAND_STRING=$(echo "$DOMAIN_URL" "$OUTPUT_DIR/$CERT_NAME.crt" "$OUTPUT_DIR/$CERT_NAME.key" $PROVISIONER_STRING --not-after="${duration_hours}h" --san "$DOMAIN_URL" "${SAN_ARGS[@]}")
+	STEP_COMMAND_STRING=$(printf "%s %s %s %s --not-after=%sh" "$DOMAIN_URL" "$OUTPUT_DIR/$CERT_NAME.crt" "$OUTPUT_DIR/$CERT_NAME.key" "$PROVISIONER_STRING" "$duration_hours")
+	STEP_COMMAND_STRING+=" --san $DOMAIN_URL"
+	for san in "${SANITIZED_SANS[@]}"; do
+		STEP_COMMAND_STRING+=" --san $san"
+	done
 
   if [ "$ACCEPT_DEFAULTS" ]; then
     STEP_COMMAND_STRING+=" --force"
   fi
 
-  step ca certificate $STEP_COMMAND_STRING || exit 1
-
-  # step ca certificate "$DOMAIN_URL" "$OUTPUT_DIR/$CERT_NAME.crt" "$OUTPUT_DIR/$CERT_NAME.key" --not-after="${duration_hours}h" --san "$DOMAIN_URL" "${SAN_ARGS[@]}" "$PROVISIONER_STRING" || exit 1
+	echo "Running command: step ca certificate $STEP_COMMAND_STRING"
+	# step ca certificate $STEP_COMMAND_STRING || exit 1
 
   ls -lah "$OUTPUT_DIR"
 
