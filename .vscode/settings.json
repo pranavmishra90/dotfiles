@@ -1,4 +1,12 @@
 {
-  "editor.detectIndentation": false,
-  "editor.tabSize": 2
+  "editor.detectIndentation": true,
+  "editor.tabSize": 2,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "type": "command",
+        "command": "hooks/tirith-hook.sh"
+      }
+    ]
+  }
 }

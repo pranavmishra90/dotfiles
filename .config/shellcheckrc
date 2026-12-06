@@ -7,3 +7,6 @@ disable=SC3046
 
 ## Warning: Declare and assign separately to avoid masking return values.
 disable=SC2155
+
+# Word splitting
+disable=SC2046

@@ -222,29 +222,29 @@ CURRENT_KEYS=$(ssh-add -L 2>/dev/null || true)
 # Add keys and certificates to the agent
 # Case 1: No keys loaded in the agent
 if [ $(echo "$CURRENT_KEYS" | wc -l) -eq 1 ] && [ "$CURRENT_KEYS" = "The agent has no identities." ]; then
-	echo "The SSH agent has no keys or certificates loaded."
+  echo "The SSH agent has no keys or certificates loaded."
 
-	# Case 2: No keys in agent, but keys and certificate exist on disk
-	if [ -f ~/.ssh/id_ed25519-cert.pub ] && [ -f ~/.ssh/id_ed25519.pub ]; then
-		# Case 2.1: Certificate exists on disk, but needs renewal
-		if step ssh needs-renewal ~/.ssh/id_ed25519-cert.pub; then
-			echo "SSH certificate needs renewal. Renewing..."
-			step-login
-		else
-		# Case 2.2: Certificate on disk is valid, add it to the agent
-			echo "Detected a valid SSH certificate on disk. Adding key and certificate to the agent."
-			ssh-add ~/.ssh/id_ed25519
-		fi
-	fi
+  # Case 2: No keys in agent, but keys and certificate exist on disk
+  if [ -f ~/.ssh/id_ed25519-cert.pub ] && [ -f ~/.ssh/id_ed25519.pub ]; then
+    # Case 2.1: Certificate exists on disk, but needs renewal
+    if step ssh needs-renewal ~/.ssh/id_ed25519-cert.pub; then
+      echo "SSH certificate needs renewal. Renewing..."
+      step-login
+    else
+    # Case 2.2: Certificate on disk is valid, add it to the agent
+      echo "Detected a valid SSH certificate on disk. Adding key and certificate to the agent."
+      ssh-add ~/.ssh/id_ed25519
+    fi
+  fi
 
 # Case 3: SSH keys in agent, no certificate in agent, no certificate on disk
 elif [ $(echo "$CURRENT_KEYS" | grep -c "ssh-ed25519-cert-v01@openssh.com") -lt 1 ]; then
-	step-login
+  step-login
 
 # Case 4: SSH keys and certificate already in agent
 else
-	echo "SSH Agent Contents:"
-	ssh-add -l | cut -d ' ' -f3-
+  echo "SSH Agent Contents:"
+  ssh-add -l | cut -d ' ' -f3-
 fi
 
 # Validate the agent once again
@@ -288,7 +288,7 @@ if [ -n "$BASH_VERSION" ]; then
   fi
 elif [ -n "$ZSH_VERSION" ]; then
   if command -v zoxide >/dev/null 2>&1; then
-    eval "$(zoxide init bash)"
+    eval "$(zoxide init zsh)"
   fi
 else
     echo "Unable to initialize zoxide: Unknown shell"
@@ -307,6 +307,17 @@ elif [ -n "$ZSH_VERSION" ]; then
 else
     echo "Unable to initialize fzv: Unknown shell"
 fi
+
+# # Tirith terminal scanning
+# if command -v tirith >/dev/null 2>&1; then
+# 	if [ -n "$BASH_VERSION" ]; then
+# 		eval "$(tirith init --shell bash)"
+# 	elif [ -n "$ZSH_VERSION" ]; then
+# 		eval "$(tirith init --shell zsh)"
+# 	else
+# 		echo "Unable to initialize tirith: Unknown shell"
+# 	fi
+# fi
 
 # System setup
 #------------------------------------------------
@@ -327,6 +338,13 @@ fi
 # For overriding settings
 
 source ~/yadm/shell/computer_specific
+
+
+##################################################
+# Cleanup
+##################################################
+
+# set +euo pipefail
 
 #################################################
 # MIT License                                   #

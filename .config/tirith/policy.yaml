@@ -1,21 +1,58 @@
+# Tirith security policy
+# Documentation: https://tirith.dev/docs/policy
+
+# Fail mode: "open" (allow on error) or "closed" (block on error)
 fail_mode: open        # or "closed" for strict environments
+# Paranoia level (1-4): higher = more sensitive detection
+
 paranoia: 1            # 1-4: higher = more sensitive
+
+# Allow TIRITH=0 bypass in interactive terminals
+allow_bypass_env: false
+
+# Require explicit acknowledgement for warn findings in interactive mode
 strict_warn: false     # require explicit acknowledgement for warnings
 
+# Severity overrides per rule (e.g., shortened_url: LOW)
+severity_overrides:
+  docker_untrusted_registry: CRITICAL
+  shortened_url: HIGH
+  plain_http_to_sink: CRITICAL
+
+# URL patterns to always allow
 allowlist:
   - "get.docker.com"
   - "sh.rustup.rs"
+  - "raw.githubusercontent.com"
 
-blocklist:
-  - "evil.example.com"
+# URL patterns to always block (overrides allowlist)
+blocklist: []
 
-severity_overrides:
-  docker_untrusted_registry: CRITICAL
 
+# Force specific rules to block (upgrade only, cannot downgrade)
+# action_overrides:
+#   shortened_url: block
+
+# Escalation: upgrade warnings to blocks based on session history
+# escalation:
+#   - trigger: repeat_count    # block after N warnings for the same rule
+#     rule_ids: ["*"]          # "*" = any rule, or list specific rule IDs
+#     threshold: 5
+#     window_minutes: 60
+#     action: block
+#   - trigger: multi_medium    # block when N+ medium findings on one command
+#     min_findings: 3
+#     action: block
+
+# Scan configuration overrides.
 scan:
+  # Glob patterns to ignore during scan
+
   ignore_patterns:
     - "node_modules"
     - "target"
+    - '.venv'
+
   profiles:
     ci:
       include: ["*.md", "*.json", "*.yaml", "*.yml", ".claude/*", ".github/*", ".vscode/*", ".hermes*/*", ".agents/*"]
