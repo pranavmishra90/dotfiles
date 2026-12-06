@@ -21,8 +21,6 @@
 # Functions
 ############################################################################################################
 
-set -euo pipefail
-
 # Compute the fallback path lazily — only called if LOG_FILE isn't already set
 _default_log_file() {
     local user script candidate
@@ -120,7 +118,7 @@ logger() {
     local TIMESTAMP=$(current_datetime)
     local MESSAGE="$@"
 		local LOG_FILE="${LOG_FILE:-$(_default_log_file)}"
-    
+
     # Define color codes
     local COLOR_RESET="\033[0m"
     local COLOR_YELLOW="\033[33m"    # Yellow
