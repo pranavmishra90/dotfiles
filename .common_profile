@@ -153,15 +153,14 @@ if [ -d "$YADM_ROOT/functions" ]; then
         setopt local_options null_glob
     fi
 
-    LIST_OF_FUNCTION_FILES=$(find "$YADM_ROOT/functions" -iname "*.bash")
-
-    for rc in $LIST_OF_FUNCTION_FILES; do
+    # Find all the function files
+    while IFS= read -r -d '' rc; do
         [ -f "$rc" ] || continue
         if [ "${YADM_CUSTOM_DEBUG}" = "1" ]; then
           echo "Sourcing: $rc"
         fi
         . "$rc"
-    done
+    done < <(find "$YADM_ROOT/functions" -iname "*.bash" -print0)
 fi
 
 
