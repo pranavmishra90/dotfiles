@@ -23,7 +23,6 @@ severity_overrides:
 allowlist:
   - "get.docker.com"
   - "sh.rustup.rs"
-  - "raw.githubusercontent.com"
 
 # URL patterns to always block (overrides allowlist)
 blocklist: []
