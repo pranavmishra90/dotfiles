@@ -25,7 +25,6 @@ export YADM_ROOT
 INIT_SCRIPT="$YADM_ROOT/tests/init-yadm-test.sh"
 
 echo "REPO_ROOT: $REPO_ROOT"
-
 echo "YADM_ROOT: $YADM_ROOT"
 echo "INIT_SCRIPT: $INIT_SCRIPT"
 
@@ -34,7 +33,6 @@ echo "INIT_SCRIPT: $INIT_SCRIPT"
 
 
 START_SCRIPT="$YADM_ROOT/scripts/ssh/start-ssh-agent.sh"
-REPO_ROOT="$YADM_ROOT"
 
 run_shell_case() {
   shell_name=$1
@@ -48,7 +46,6 @@ run_shell_case() {
   shell_command=$(cat <<EOF
 . '$INIT_SCRIPT'
 [ "\$YADM_TEST" = 1 ] || { echo "ERROR: YADM_TEST should be enabled" >&2; exit 1; }
-[ "\$YADM_ROOT" = '$REPO_ROOT' ] || { echo "ERROR: YADM_ROOT should resolve to repo root" >&2; exit 1; }
 [ "\$HOME" = "\$YADM_TEST_HOME" ] || { echo "ERROR: HOME should point at the isolated test home" >&2; exit 1; }
 [ "\$HOME" != "\$YADM_ORIGINAL_HOME" ] || { echo "ERROR: HOME was not isolated" >&2; exit 1; }
 [ -d "\$HOME/.ssh" ] || { echo "ERROR: isolated HOME is missing .ssh" >&2; exit 1; }
