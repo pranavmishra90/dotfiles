@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "github.vscode-codeql",
+    "aquasecurityofficial.trivy-vulnerability-scanner",
+    "timonwong.shellcheck",
+    "mkhl.shfmt",
+    "charliermarsh.ruff"
+  ]
+}
