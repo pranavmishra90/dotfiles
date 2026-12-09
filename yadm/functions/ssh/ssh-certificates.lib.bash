@@ -14,8 +14,6 @@ if ! command -v verbose_echo >/dev/null 2>&1; then
   verbose_echo() { echo "$@"; }
 fi
 
-LOG_FILE=/dev/null
-
 # Functions
 #--------------------------------------------
 
@@ -53,7 +51,6 @@ get_agent_keys() {
 check_agent_user_cert() {
   local -a keys=()
   local key
-  local LOG_FILE=/dev/null
 
   # Return code is ignored: an empty array covers both "no identities" and "no agent"
   get_agent_keys keys
@@ -87,7 +84,6 @@ check_ssh_cert_expired() {
 prune_expired_user_certs() {
   local -a keys=()
   local key key_type tmp rc removed=0
-  local LOG_FILE=/dev/null
 
   get_agent_keys keys || true
 
