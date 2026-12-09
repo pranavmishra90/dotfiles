@@ -1,80 +1,164 @@
 #!/bin/bash
 
-export LOG_FILE=/dev/null
+# This file includes functions for managing the SSH agent and SSH certificates.
+# It is intended to be sourced in ~/.common_profile (which is sourced by Bash or Zsh)
 
+
+# Initialize file
+#--------------------------------------------
+YADM_ROOT="${YADM_ROOT:-$HOME/.yadm}"
 source "$YADM_ROOT/functions/bash-logger.bash"
 
+# If verbose_echo is not defined, use simple echo as a fallback
+if ! command -v verbose_echo >/dev/null 2>&1; then
+  verbose_echo() { echo "$@"; }
+fi
+
+LOG_FILE=/dev/null
+
+# Functions
+#--------------------------------------------
+
+# Returns 0 if the key line $1 is an OpenSSH certificate
+is_ssh_cert_line() {
+  [[ "${1%% *}" == *-cert-v01@openssh.com ]]
+}
+
+get_agent_keys() {
+  # Usage: get_agent_keys <variable_name>
+  # Example: get_agent_keys CURRENT_SSH_AGENT_KEYS
+  local name=$1
+  local output rc line
+
+  # Validate the name because it is used in eval
+  [[ "$name" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || {
+    echo "get_agent_keys: invalid variable name '$name'" >&2
+    return 2
+  }
+
+  output=$(ssh-add -L 2>/dev/null)
+  rc=$?
+
+  eval "$name=()"
+
+  if ((rc != 0)) || [[ "$output" == "The agent has no identities." ]]; then
+    return "$rc"
+  fi
+
+  while IFS= read -r line; do
+    eval "$name+=(\"\$line\")"
+  done <<<"$output"
+}
+
 check_agent_user_cert() {
-  CURRENT_SSH_PUBKEYS=$(ssh-add -L 2>/dev/null)
-  echo "$CURRENT_SSH_PUBKEYS" | grep -q "ssh-ed25519-cert-v01@openssh.com"
+  local -a keys=()
+  local key
+  local LOG_FILE=/dev/null
 
-  if [ $? -eq 0 ]; then
-    verbose_echo "SSH certificate found in the agent."
-    return 0  # SSH certificate found
-  else
-    logger WARN "No SSH certificate found in the agent."
-    return 1  # No SSH certificate found
-  fi
+  # Return code is ignored: an empty array covers both "no identities" and "no agent"
+  get_agent_keys keys
 
+  for key in "${keys[@]}"; do
+    if [[ "$key" == "ssh-ed25519-cert-v01@openssh.com "* ]]; then
+      verbose_echo "SSH certificate found in the agent."
+      return 0
+    fi
+  done
+
+  logger WARN "No SSH certificate found in the agent."
+  return 1
+}
+# Returns 0 if the certificate in file $1 is expired, 1 if it is still valid
+# (or has no expiry), and 2 if it can't be parsed.
+check_ssh_cert_expired() {
+  local cert_file=$1 valid_to epoch
+
+  valid_to=$(ssh-keygen -L -f "$cert_file" 2>/dev/null \
+    | sed -n 's/^[[:space:]]*Valid: from .* to \(.*\)$/\1/p')
+
+  [[ -n "$valid_to" ]] || return 2
+  [[ "$valid_to" == "forever" ]] && return 1
+
+  epoch=$(date -d "$valid_to" +%s 2>/dev/null) || return 2
+  (( epoch <= $(date +%s) ))
 }
 
-save_user_ssh_cert() {
-  CURRENT_SSH_PUBKEYS=$(ssh-add -L 2>/dev/null)
-  TEMP_CERT_FILE="/tmp/$(whoami)-ssh-cert.pub"
+# Removes expired certificates from the agent. Plain keys are left alone.
+prune_expired_user_certs() {
+  local -a keys=()
+  local key key_type tmp rc removed=0
+  local LOG_FILE=/dev/null
 
-	# Clear the temp file if it exists
-	if [ -f "$TEMP_CERT_FILE" ]; then
-    rm "$TEMP_CERT_FILE"
-  fi
+  get_agent_keys keys || true
 
-	# Check if the agent has a user SSH certificate
-  check_agent_user_cert > /dev/null 2>&1
+  for key in "${keys[@]}"; do
+    key_type=${key%% *}
+    [[ "$key_type" == *-cert-v01@openssh.com ]] || continue
 
-  if [ $? -eq 0 ]; then
-    FIRST_SSH_USER_CERT=$(echo "$CURRENT_SSH_PUBKEYS" | grep "ssh-ed25519-cert-v01@openssh.com" | head -n 1)
+    tmp=$(mktemp) || return 2
+    printf '%s\n' "$key" > "$tmp"
 
-    # Save the user certificate to a temp file with the user's name, if it is different from an existing file
-    if [ -f "$TEMP_CERT_FILE" ]; then
-      EXISTING_CERT=$(cat "$TEMP_CERT_FILE")
-      if [ "$EXISTING_CERT" != "$FIRST_SSH_USER_CERT" ]; then
-        logger DEBUG "Updating SSH certificate in $TEMP_CERT_FILE"
-        echo "$FIRST_SSH_USER_CERT" > "$TEMP_CERT_FILE"
-      else
-        verbose_echo "The certificate present in the agent is the same as the one in $TEMP_CERT_FILE. No update needed."
-        return 0
-      fi
-    fi
-    # If the temp file doesn't exist, create it
-    if [ ! -f "$TEMP_CERT_FILE" ]; then
-      logger DEBUG "Saving SSH certificate to $TEMP_CERT_FILE"
-      echo "$FIRST_SSH_USER_CERT" > "$TEMP_CERT_FILE"
-    fi
-  fi
+    rc=0
+    check_ssh_cert_expired "$tmp" || rc=$?
+
+    case $rc in
+      0)
+        if ssh-add -d "$tmp" >/dev/null 2>&1; then
+          logger INFO "Removed expired certificate: ${key##* }"
+          removed=$((removed + 1))
+        else
+          logger WARN "Failed to remove expired certificate: ${key##* }"
+        fi
+        ;;
+      2)
+        logger WARN "Could not parse certificate; leaving it in the agent"
+        ;;
+    esac
+
+    rm -f "$tmp"
+  done
+
+  verbose_echo "Removed $removed expired certificate(s)."
+  return 0
 }
 
-validate_user_ssh_cert() {
-  TEMP_CERT_FILE="/tmp/$(whoami)-ssh-cert.pub"
+# Returns 0 if the agent holds at least one certificate and all are valid,
+# 1 if it holds none, and 2 if any are expired or unreadable.
+verify_agent_certs() {
+  local -a keys=()
+  local key key_type tmp rc count=0 bad=0
 
-  # If there is a SSH certificate in the agent, save it to a temp file and check if it needs renewal
-  save_user_ssh_cert
+  get_agent_keys keys || true
 
-  TEMP_CERT_FILE="/tmp/$(whoami)-ssh-cert.pub"
+  for key in "${keys[@]}"; do
+    key_type=${key%% *}
+    [[ "$key_type" == *-cert-v01@openssh.com ]] || continue
+    count=$((count + 1))
 
-  # Non-zero exit codes are expected results here; `||` keeps set -e / ERR traps from aborting the script
-  NEEDS_RENEWAL=0
-  step ssh needs-renewal "$TEMP_CERT_FILE" 2>&1 || NEEDS_RENEWAL=$?
+    tmp=$(mktemp) || return 2
+    printf '%s\n' "$key" > "$tmp"
 
-  if [ "$NEEDS_RENEWAL" = "1" ]; then
-    echo "SSH certificate is valid and does not need renewal."
+    rc=0
+    check_ssh_cert_expired "$tmp" || rc=$?
+    rm -f "$tmp"
+
+    (( rc == 1 )) || bad=$((bad + 1))
+  done
+
+  (( count > 0 )) || return 1
+  (( bad == 0 )) || return 2
+  return 0
+}
+
+# Entry point: prune, then confirm the result.
+ensure_user_ssh_cert() {
+  prune_expired_user_certs
+
+  if verify_agent_certs; then
+    verbose_echo "Valid SSH certificate present in the agent."
     return 0
-  elif [ "$NEEDS_RENEWAL" = "0" ]; then
-    logger WARN "SSH certificate needs renewal."
-    return 1
-  elif [ "$NEEDS_RENEWAL" = "2" ]; then
-    logger WARN "Could not find the file at $TEMP_CERT_FILE"
-    return 1
-  else
-    logger ERROR "An unexpected error occurred while checking the SSH certificate."
-    return 1
   fi
+
+  logger WARN "No valid SSH certificate in the agent. A new one is needed."
+  return 1
 }
