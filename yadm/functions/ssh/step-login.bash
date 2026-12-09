@@ -37,10 +37,12 @@ step-login() {
 	)
 
   if [ "$provisioner" = "machine-bootstrap" ]; then
-    step ssh certificate --sign --force "${principal_args[@]}" --provisioner=$provisioner --provisioner-password-file=$provisioner_password_file --private-key ~/.ssh/id_ed25519 "${ADDITIONAL_ARGS[@]}" "$username" ~/.ssh/id_ed25519.pub || exit 1
+    step ssh certificate --sign --force "${principal_args[@]}" --provisioner=$provisioner --provisioner-password-file=$provisioner_password_file --private-key ~/.ssh/id_ed25519 "${ADDITIONAL_ARGS[@]}" "$username" ~/.ssh/id_ed25519.pub || return 1
   else
-    step ssh certificate --sign --force "${principal_args[@]}" --private-key ~/.ssh/id_ed25519 "${ADDITIONAL_ARGS[@]}" "$username" ~/.ssh/id_ed25519.pub || exit 1
+    step ssh certificate --sign --force "${principal_args[@]}" --private-key ~/.ssh/id_ed25519 "${ADDITIONAL_ARGS[@]}" "$username" ~/.ssh/id_ed25519.pub || return 1
   fi
+
+  ssh-add ~/.ssh/id_ed25519-cert.pub || return 1
 }
 
 copy_ssh_cert_to_windows() {
