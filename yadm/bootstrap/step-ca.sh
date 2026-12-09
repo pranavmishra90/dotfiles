@@ -162,8 +162,28 @@ fi
 
 logger INFO "Checking and provisioning SSH host certificates"
 
+SANS=("$(hostname)" "$(hostname -s).lab.mishracloud.com")
+
+# Now split the IP line separately and append
+read -ra IPSANS <<< "$(hostname -I)"
+SANS+=("${IPSANS[@]}")
+
+echo "Default Principals based on the current host:"
+for san in "${SANS[@]}"; do
+  echo "  - $san"
+done
+
+SAN_ARGS=()
+for san in "${SANS[@]}"; do
+  SAN_ARGS+=(--principal="$san")
+done
+
+export SAN_ARGS
+
 if [ ! -f "/etc/ssh/ssh_host_ed25519_key-cert.pub" ]; then
   logger INFO "Signing a host certificate for $STEP_HOSTNAME with host ID $STEP_HOSTID (/etc/machine-id) using the public key at /etc/ssh/ssh_host_ed25519_key"
+  logger DEBUG "PROVISIONER_STRING: $PROVISIONER_STRING"
+  logger DEBUG "SAN_ARGS: ${SAN_ARGS[@]}"
   printf "\n\n"
   logger WARNING "Authentication may be required for the next step: generating host certificates"
   echo ""
@@ -171,9 +191,9 @@ if [ ! -f "/etc/ssh/ssh_host_ed25519_key-cert.pub" ]; then
   STEPPATH=/etc/step step ssh certificate $STEP_HOSTNAME /etc/ssh/ssh_host_ed25519_key.pub \
   --host --host-id $STEP_HOSTID \
   --sign $PROVISIONER_STRING --force \
-  --ca-config $STEPPATH/config/ca.json --ca-url $CA_URL --root $STEPPATH/certs/root_ca.crt 
+  --ca-config $STEPPATH/config/ca.json --ca-url $CA_URL --root $STEPPATH/certs/root_ca.crt "${SAN_ARGS[@]}"
 
-  printf "\n\n"  
+  printf "\n\n"
 
   sleep 2
 else
@@ -186,9 +206,9 @@ else
     STEPPATH=/etc/step step ssh certificate $STEP_HOSTNAME /etc/ssh/ssh_host_ed25519_key.pub \
           --host --host-id $STEP_HOSTID \
           --sign $PROVISIONER_STRING --force \
-          --ca-config $STEPPATH/config/ca.json --ca-url $CA_URL --root $STEPPATH/certs/root_ca.crt
+          --ca-config $STEPPATH/config/ca.json --ca-url $CA_URL --root $STEPPATH/certs/root_ca.crt $SAN_ARGS
   else
-    
+
     logger INFO "The host certificate is valid and does not require renewal."
     step ssh inspect /etc/ssh/ssh_host_ed25519_key-cert.pub
   fi
