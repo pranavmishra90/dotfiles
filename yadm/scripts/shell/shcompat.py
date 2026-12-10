@@ -48,7 +48,7 @@ import subprocess
 import sys
 import tomllib
 
-import pytest # ty: ignore[import-not-found]
+import pytest  # ty: ignore[import-not-found]
 
 SHELLS = ("bash", "zsh")
 TIMEOUT = 10
@@ -106,8 +106,8 @@ class Shell:
     name: str
     exe: str
     target: pathlib.Path
-    home: pathlib.Path      # $HOME for this shell
-    standalone: bool        # True = strict isolated mode, False = login shell
+    home: pathlib.Path  # $HOME for this shell
+    standalone: bool  # True = strict isolated mode, False = login shell
 
     @property
     def flags(self):
@@ -317,7 +317,7 @@ class TestReturnAndExit:
         """`return 4` in a sourced file gives the caller status 4 and keeps it running."""
         probe = _probe_copy(shell, tmp_path, "return 4")
         r = shell.script(
-            f"source {shlex.quote(str(probe))}\nrc=$?\necho \"rc=$rc\"\necho {SENTINEL}"
+            f'source {shlex.quote(str(probe))}\nrc=$?\necho "rc=$rc"\necho {SENTINEL}'
         )
         assert "rc=4\n" in r.stdout and SENTINEL in r.stdout, r.stderr
 
@@ -431,8 +431,10 @@ def main():
     # --rootdir stops a stray pyproject.toml above the cwd from changing runs.
     here = pathlib.Path(__file__).resolve()
     pytest_args = [
-        "-p", "no:cacheprovider",
-        "--rootdir", str(here.parent),
+        "-p",
+        "no:cacheprovider",
+        "--rootdir",
+        str(here.parent),
         str(here),
         *rest[1:],
     ]

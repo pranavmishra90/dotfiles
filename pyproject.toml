@@ -77,3 +77,6 @@ insecure = false
 
 [tool.semantic_release.publish]
 upload_to_vcs_release = true
+
+[tool.ty.rules]
+unused-ignore-comment = "ignore"
