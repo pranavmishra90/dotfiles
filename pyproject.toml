@@ -76,20 +76,22 @@ keep_trailing_newline = false
 extensions = []
 autoescape = true
 
-# [tool.semantic_release.remote]
-# name = "upstream"
-# type = "github"
-# ignore_token_for_push = true
-# insecure = false
-# token = { env = "GH_TOKEN" }
-
 [tool.semantic_release.remote]
 name = "origin"
-type = { env = "PSR_REMOTE_TYPE", default = "github" }
-domain = { env = "PSR_REMOTE_DOMAIN", default = "github.com"}
-token = { env = "FORGEJO_TOKEN", default_env = "GITHUB_TOKEN" }
 ignore_token_for_push = true
 insecure = false
+
+[tool.semantic_release.remote.domain]
+env = "PSR_REMOTE_DOMAIN"
+default = "github.com"
+
+[tool.semantic_release.remote.type]
+env = "PSR_REMOTE_TYPE"
+default = "github"
+
+[tool.semantic_release.remote.token]
+env = "FORGEJO_TOKEN"
+default_env = "GITHUB_TOKEN"
 
 [tool.semantic_release.publish]
 upload_to_vcs_release = true
