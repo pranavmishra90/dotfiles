@@ -2,7 +2,7 @@
 name = "dotfiles"
 description = "Pranav Mishra's Dotfiles, managed with yadm"
 version = "1.6.0"
-requires-python = ">=3.14"
+requires-python = ">=3.15,<3.16"
 
 [dependency-groups]
 dev = [

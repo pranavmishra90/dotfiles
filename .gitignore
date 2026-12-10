@@ -6,10 +6,9 @@
 *.secrets
 
 # Python
-uv.lock
 **/*.egg-info
 
-# Nano 
+# Nano
 .nano/search_history
 
 # Log files
