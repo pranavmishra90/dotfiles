@@ -1,0 +1,53 @@
+name: Test
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - develop
+      - "ci/*"
+      - "test/*"
+  workflow_dispatch:
+
+env:
+  UV_LINK_MODE: copy
+
+jobs:
+  pytest:
+    name: Pytest Suite
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Setup | Checkout Repository at workflow sha
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          submodules: false
+          ref: ${{ github.sha }}
+
+      - name: Setup | Force correct release branch on workflow SHA
+        run: |
+          git checkout -B ${{ github.ref_name }}
+
+      - name: Setup UV
+        id: setup-uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: latest-known
+          version-file: "pyproject.toml"
+          require-checksums: true
+          enable-cache: "true"
+          restore-cache: true
+          cache-dependency-glob: |
+            **/uv.lock
+
+      - name: UV Cache Hit Check
+        if: steps.setup-uv.outputs.cache-hit == 'true'
+        run: |
+          echo "Cache was restored"
+          echo "Cache key: ${{ steps.setup-uv.outputs.cache-key }}"
+
+      - name: Run pytest
+        run: uv run --frozen pytest

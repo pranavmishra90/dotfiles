@@ -129,11 +129,22 @@ jobs:
 
           echo "Completed deleting all pre-release tags." >> $GITHUB_STEP_SUMMARY
 
-      - name: Install uv
+      - name: Setup UV
+        id: setup-uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: latest-known
+          version-file: "pyproject.toml"
           require-checksums: true
+          enable-cache: "true"
+          cache-dependency-glob: |
+            **/uv.lock
+
+      - name: UV Cache Hit Check
+        if: steps.setup-uv.outputs.cache-hit == 'true'
+        run: |
+          echo "Cache was restored"
+          echo "Cache key: ${{ steps.setup-uv.outputs.cache-key }}"
 
       - name: Install Python-Semantic-Release
         run: |
@@ -143,7 +154,7 @@ jobs:
       - name: Determine PSR Remote Type and Domain
         id: determine-psr-remote
         run: |
-          uv run yadm/scripts/python/set-psr-remote pyproject.toml
+          uv run --frozen yadm/scripts/python/set-psr-remote pyproject.toml
 
       - name: Python Semantic Release - Main Branch
         id: semver-main

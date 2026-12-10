@@ -1,4 +1,7 @@
 {
   "editor.detectIndentation": true,
-  "editor.tabSize": 2
+  "editor.tabSize": 2,
+  "yaml.schemas": {
+    "https://raw.githubusercontent.com/typesafegithub/github-actions-typing/refs/heads/schema-latest/github-actions-typing.schema.json": "file:///home/pranav/work/pranavmishra90/dotfiles/.github/workflows/*.yml"
+  }
 }
