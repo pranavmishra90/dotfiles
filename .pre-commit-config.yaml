@@ -27,3 +27,12 @@ repos:
     rev: v11.1.1
     hooks:
       - id: forgejo-runner-validate
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    # Ruff version.
+    rev: v0.17.6
+    hooks:
+      # Run the linter.
+      - id: ruff-check
+      # Run the formatter.
+      - id: ruff-format

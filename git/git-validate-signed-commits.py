@@ -19,7 +19,6 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-
 SSH_BEGIN = b"-----BEGIN SSH SIGNATURE-----"
 SSH_END = b"-----END SSH SIGNATURE-----"
 
@@ -62,10 +61,7 @@ class Principal:
     @property
     def valid(self) -> bool:
         """Whether the principal uses a recognized namespace."""
-        return (
-            self.kind in VALID_PRINCIPAL_KINDS
-            and bool(self.name)
-        )
+        return self.kind in VALID_PRINCIPAL_KINDS and bool(self.name)
 
 
 @dataclass(frozen=True)
@@ -98,11 +94,7 @@ class Inspection:
     @property
     def principal(self) -> str:
         """Return recognized principals for human-readable output."""
-        principals = [
-            principal.raw
-            for principal in self.principals
-            if principal.valid
-        ]
+        principals = [principal.raw for principal in self.principals if principal.valid]
 
         return ", ".join(principals) or "-"
 
@@ -121,9 +113,9 @@ class Inspection:
     def valid_principals(self) -> bool:
         """Whether the certificate has at least one recognized principal."""
         return bool(self.principals) and all(
-            principal.valid
-            for principal in self.principals
+            principal.valid for principal in self.principals
         )
+
 
 def run(
     command: list[str],
@@ -136,13 +128,12 @@ def run(
         input=input,
         text=True,
         capture_output=True,
+        check=False,
     )
 
     if result.returncode:
         message = result.stderr.strip() or "command failed"
-        raise RuntimeError(
-            f"{' '.join(command)}: {message}"
-        )
+        raise RuntimeError(f"{' '.join(command)}: {message}")
 
     return result.stdout
 
@@ -173,9 +164,7 @@ def extract_public_key(commit: str) -> bytes:
             value = line[len(b"gpgsig ") :]
 
             if value != SSH_BEGIN:
-                raise RuntimeError(
-                    "gpgsig is not an SSH signature"
-                )
+                raise RuntimeError("gpgsig is not an SSH signature")
 
             in_signature = True
             continue
@@ -202,22 +191,16 @@ def extract_public_key(commit: str) -> bytes:
             validate=True,
         )
     except binascii.Error as exc:
-        raise ValueError(
-            "invalid SSH signature encoding"
-        ) from exc
+        raise ValueError("invalid SSH signature encoding") from exc
 
     if signature[:6] != b"SSHSIG":
-        raise ValueError(
-            "signature is not an SSHSIG signature"
-        )
+        raise ValueError("signature is not an SSHSIG signature")
 
     offset = 6
 
     # uint32 version
     if len(signature) < offset + 4:
-        raise ValueError(
-            "truncated SSHSIG signature"
-        )
+        raise ValueError("truncated SSHSIG signature")
 
     version = struct.unpack(
         ">I",
@@ -225,17 +208,13 @@ def extract_public_key(commit: str) -> bytes:
     )[0]
 
     if version != 1:
-        raise ValueError(
-            f"unsupported SSHSIG version: {version}"
-        )
+        raise ValueError(f"unsupported SSHSIG version: {version}")
 
     offset += 4
 
     # SSH string containing the public key.
     if len(signature) < offset + 4:
-        raise ValueError(
-            "truncated SSHSIG signature"
-        )
+        raise ValueError("truncated SSHSIG signature")
 
     length = struct.unpack(
         ">I",
@@ -246,9 +225,7 @@ def extract_public_key(commit: str) -> bytes:
     end = offset + length
 
     if end > len(signature):
-        raise ValueError(
-            "truncated SSH public-key blob"
-        )
+        raise ValueError("truncated SSH public-key blob")
 
     return signature[offset:end]
 
@@ -256,9 +233,7 @@ def extract_public_key(commit: str) -> bytes:
 def ssh_key_type(public_key: bytes) -> str:
     """Extract the key type from an SSH public-key blob."""
     if len(public_key) < 4:
-        raise ValueError(
-            "invalid SSH public-key blob"
-        )
+        raise ValueError("invalid SSH public-key blob")
 
     length = struct.unpack(
         ">I",
@@ -268,24 +243,18 @@ def ssh_key_type(public_key: bytes) -> str:
     end = 4 + length
 
     if end > len(public_key):
-        raise ValueError(
-            "invalid SSH public-key blob"
-        )
+        raise ValueError("invalid SSH public-key blob")
 
     try:
         return public_key[4:end].decode("ascii")
     except UnicodeDecodeError as exc:
-        raise ValueError(
-            "invalid SSH key type"
-        ) from exc
+        raise ValueError("invalid SSH key type") from exc
 
 
 def ssh_public_key_line(public_key: bytes) -> str:
     """Convert an SSH public-key blob to authorized_keys format."""
     key_type = ssh_key_type(public_key)
-    encoded = base64.b64encode(
-        public_key
-    ).decode("ascii")
+    encoded = base64.b64encode(public_key).decode("ascii")
 
     return f"{key_type} {encoded}"
 
@@ -294,9 +263,7 @@ def ssh_fingerprint(public_key: bytes) -> str:
     """Return an OpenSSH-style SHA256 fingerprint."""
     digest = hashlib.sha256(public_key).digest()
 
-    encoded = base64.b64encode(
-        digest
-    ).decode("ascii").rstrip("=")
+    encoded = base64.b64encode(digest).decode("ascii").rstrip("=")
 
     return f"SHA256:{encoded}"
 
@@ -320,9 +287,7 @@ def allowed_signers_file() -> Path:
     ).strip()
 
     if not path:
-        raise RuntimeError(
-            "gpg.ssh.allowedSignersFile is not configured"
-        )
+        raise RuntimeError("gpg.ssh.allowedSignersFile is not configured")
 
     return Path(path).expanduser()
 
@@ -332,13 +297,10 @@ def load_allowed_signers() -> list[AllowedSigner]:
     path = allowed_signers_file()
 
     try:
-        lines = path.read_text(
-            encoding="utf-8"
-        ).splitlines()
+        lines = path.read_text(encoding="utf-8").splitlines()
     except OSError as exc:
         raise RuntimeError(
-            f"could not read allowed-signers file "
-            f"{path}: {exc}"
+            f"could not read allowed-signers file {path}: {exc}"
         ) from exc
 
     signers: list[AllowedSigner] = []
@@ -361,7 +323,6 @@ def load_allowed_signers() -> list[AllowedSigner]:
 
         if "cert-authority" not in options.split(","):
             continue
-
 
         try:
             key = base64.b64decode(
@@ -425,13 +386,11 @@ def inspect_with_step(
         input=key + "\n",
         text=True,
         capture_output=True,
+        check=False,
     )
 
     if result.returncode:
-        raise RuntimeError(
-            result.stderr.strip()
-            or "step ssh inspect failed"
-        )
+        raise RuntimeError(result.stderr.strip() or "step ssh inspect failed")
 
     if not json_output:
         return result.stdout.rstrip()
@@ -439,9 +398,8 @@ def inspect_with_step(
     try:
         return json.loads(result.stdout)
     except json.JSONDecodeError as exc:
-        raise RuntimeError(
-            "step ssh inspect returned invalid JSON"
-        ) from exc
+        raise RuntimeError("step ssh inspect returned invalid JSON") from exc
+
 
 def print_step_details(
     inspection: Inspection,
@@ -450,9 +408,7 @@ def print_step_details(
     if not inspection.ssh_public_cert:
         return
 
-    if not inspection.ssh_public_cert.split()[0].endswith(
-        CERTIFICATE_KEY_SUFFIX
-    ):
+    if not inspection.ssh_public_cert.split()[0].endswith(CERTIFICATE_KEY_SUFFIX):
         return
 
     public_key = extract_public_key(inspection.commit)
@@ -464,6 +420,7 @@ def print_step_details(
 
     print()
     print(details)
+
 
 def inspect_single_commit(
     commit: str,
@@ -498,22 +455,14 @@ def inspect_single_commit(
                 )
             )
         else:
-            print_table(
-                [
-                    unsigned_inspection(full_commit)
-                ]
-            )
+            print_table([unsigned_inspection(full_commit)])
 
         return 0
 
     if json_output:
         print(
             json.dumps(
-                {
-                    full_commit: inspection_to_json(
-                        inspection
-                    )
-                },
+                {full_commit: inspection_to_json(inspection)},
                 indent=2,
             )
         )
@@ -532,10 +481,8 @@ def parse_principals(
     if not values:
         return ()
 
-    return tuple(
-        Principal.parse(value)
-        for value in values
-    )
+    return tuple(Principal.parse(value) for value in values)
+
 
 def inspect_signed_commit(
     commit: str,
@@ -576,22 +523,18 @@ def inspect_signed_commit(
         ca = "-"
         trust = "-"
 
-    principals = parse_principals(
-        info.get("Principals")
-    )
+    principals = parse_principals(info.get("Principals"))
 
     return Inspection(
         commit=commit,
         key_id=info.get("KeyID", "-"),
         principals=principals,
-        public=fingerprint_suffix(
-            info.get("KeyFingerprint")
-            or public_fingerprint
-        ),
+        public=fingerprint_suffix(info.get("KeyFingerprint") or public_fingerprint),
         ca=ca,
         trust=trust,
         ssh_public_cert=ssh_public_cert,
     )
+
 
 def inspect_commit(
     commit: str,
@@ -625,16 +568,10 @@ def find_branch_point() -> str:
     except RuntimeError:
         upstream = ""
 
-    candidates = (
-        [upstream]
-        if upstream
-        else []
-    )
+    candidates = [upstream] if upstream else []
 
     candidates.extend(
-        branch
-        for branch in ("main", "master")
-        if branch not in candidates
+        branch for branch in ("main", "master") if branch not in candidates
     )
 
     for branch in candidates:
@@ -707,6 +644,7 @@ def inspection_to_json(
         "ssh_key": inspection.ssh_public_cert,
     }
 
+
 def branch_to_json(
     branch_point: str,
     rows: list[Inspection],
@@ -717,10 +655,7 @@ def branch_to_json(
         "branch_point": branch_point,
         "inspected": len(rows),
         "failures": failures,
-        "commits": {
-            row.commit: inspection_to_json(row)
-            for row in rows
-        },
+        "commits": {row.commit: inspection_to_json(row) for row in rows},
     }
 
 
@@ -774,14 +709,7 @@ def print_table(
 
     print(format_row(headers))
 
-    print(
-        format_row(
-            tuple(
-                "-" * width
-                for width in widths
-            )
-        )
-    )
+    print(format_row(tuple("-" * width for width in widths)))
 
     for row in values:
         print(format_row(row))
@@ -807,9 +735,7 @@ def inspect_branch(
             )
 
             if inspection is None:
-                rows.append(
-                    unsigned_inspection(commit)
-                )
+                rows.append(unsigned_inspection(commit))
             else:
                 rows.append(inspection)
 
@@ -839,15 +765,9 @@ def inspect_branch(
         print_table(rows)
 
         print()
-        print(
-            f"Branch point: {branch_point}"
-        )
-        print(
-            f"Inspected:    {len(commits)}"
-        )
-        print(
-            f"Failures:     {failures}"
-        )
+        print(f"Branch point: {branch_point}")
+        print(f"Inspected:    {len(commits)}")
+        print(f"Failures:     {failures}")
 
     return 1 if failures else 0
 
@@ -856,8 +776,7 @@ def build_argument_parser() -> argparse.ArgumentParser:
     """Build the command-line parser."""
     parser = argparse.ArgumentParser(
         description=(
-            "Validate SSH signing keys and certificates "
-            "embedded in Git commits."
+            "Validate SSH signing keys and certificates embedded in Git commits."
         ),
     )
 
@@ -905,6 +824,7 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
