@@ -6,16 +6,17 @@ on:
       - main
       - master
       - develop
-      - 'ci/*'
+      - "ci/*"
   workflow_dispatch:
 
+env:
+  UV_LINK_MODE: copy
 
 concurrency:
-  group: '${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}'
+  group: "${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}"
   cancel-in-progress: true
 
 jobs:
-
   continuous-integration:
     name: Continuous Integration
     runs-on: ubuntu-latest
@@ -56,6 +57,8 @@ jobs:
             echo "PSR_REMOTE_TYPE=github" >> "$GITHUB_ENV"
           fi
 
+          echo "CONCURRENCY_GROUP: ${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}"
+
       - name: Setup | Add SSH Key
         uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
         with:
@@ -75,7 +78,6 @@ jobs:
           ssh-add -l || echo "No identities added to the SSH agent."
 
           ssh -T git@git-ssh.mishracloud.com
-
 
       - name: Git Configuration
         run: |
@@ -99,34 +101,33 @@ jobs:
           GIT_COMMITTER_EMAIL: "195262995+facsimilab-bot@users.noreply.github.com"
           GIT_COMMITTER_SSH_PUBKEY: ${{ secrets.FACSIMILAB_BOT_SSH_PUBKEY }}
 
-
       - name: List and delete pre-release tags
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
         id: list_tags
         # This must occur in one step. If it is broken into list, then delete, there will be a failure
         run: |
-              echo "Searching for tags containing 'rc', 'main', 'beta', or 'alpha'..."
-              TAGS=$(git tag -l "*-rc*" "*-main*" "*-beta*" "*-alpha*")
-              echo "Found tags:"  >> $GITHUB_STEP_SUMMARY
-              echo "$TAGS"  >> $GITHUB_STEP_SUMMARY
-              echo $TAGS
+          echo "Searching for tags containing 'rc', 'main', 'beta', or 'alpha'..."
+          TAGS=$(git tag -l "*-rc*" "*-main*" "*-beta*" "*-alpha*")
+          echo "Found tags:"  >> $GITHUB_STEP_SUMMARY
+          echo "$TAGS"  >> $GITHUB_STEP_SUMMARY
+          echo $TAGS
 
-              if [ -z "$TAGS" ]; then
-                echo "No pre-release tags found."
-                echo "tags_to_delete=" > tags.log
-              else
-                echo "tags_to_delete=$TAGS" > tags.log
+          if [ -z "$TAGS" ]; then
+            echo "No pre-release tags found."
+            echo "tags_to_delete=" > tags.log
+          else
+            echo "tags_to_delete=$TAGS" > tags.log
 
-                echo "Deleting local tags..."
-                echo $TAGS | xargs -n 1 git tag -d
+            echo "Deleting local tags..."
+            echo $TAGS | xargs -n 1 git tag -d
 
-                echo "Deleting remote tags..."
-                for TAG in $TAGS; do
-                  git push origin --delete $TAG || echo "Failed to delete $TAG from remote."
-                done
-              fi
+            echo "Deleting remote tags..."
+            for TAG in $TAGS; do
+              git push origin --delete $TAG || echo "Failed to delete $TAG from remote."
+            done
+          fi
 
-              echo "Completed deleting all pre-release tags." >> $GITHUB_STEP_SUMMARY
+          echo "Completed deleting all pre-release tags." >> $GITHUB_STEP_SUMMARY
 
       - name: Install uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
@@ -136,8 +137,8 @@ jobs:
 
       - name: Install Python-Semantic-Release
         run: |
-              echo "Installing python-semantic-release..."
-              uv tool install python-semantic-release
+          echo "Installing python-semantic-release..."
+          uv tool install python-semantic-release
 
       - name: Determine PSR Remote Type and Domain
         id: determine-psr-remote
@@ -151,20 +152,20 @@ jobs:
           GITEA_TOKEN: ${{ secrets.ACTION_TOKEN }}
           FORGEJO_TOKEN: ${{ secrets.ACTION_TOKEN }}
         run: |
-              set -e
+          set -e
 
-              next_version=$(python-semantic-release version --print)
-              echo "Next version to be released: $next_version"
+          next_version=$(python-semantic-release version --print)
+          echo "Next version to be released: $next_version"
 
-              python-semantic-release version  \
-                --skip-build \
-                --changelog \
-                --commit \
-                --tag \
-                --push \
-                --vcs-release
-              echo "Successfully ran python-semantic-release"
-              exit 0
+          python-semantic-release version  \
+            --skip-build \
+            --changelog \
+            --commit \
+            --tag \
+            --push \
+            --vcs-release
+          echo "Successfully ran python-semantic-release"
+          exit 0
 
       - name: Python Semantic Release - Non-Release Branch
         id: semver-non-main
@@ -173,32 +174,32 @@ jobs:
           GITEA_TOKEN: ${{ secrets.ACTION_TOKEN }}
           FORGEJO_TOKEN: ${{ secrets.ACTION_TOKEN }}
         run: |
-              set -e
+          set -e
 
-              next_version=$(python-semantic-release version --print)
-              echo "Next version to be released: $next_version"
+          next_version=$(python-semantic-release version --print)
+          echo "Next version to be released: $next_version"
 
-              python-semantic-release version  \
-                --skip-build \
-                --changelog \
-                --commit \
-                --tag \
-                --no-push \
-                --no-vcs-release
+          python-semantic-release version  \
+            --skip-build \
+            --changelog \
+            --commit \
+            --tag \
+            --no-push \
+            --no-vcs-release
 
-              if [ $? -eq 0 ]; then
-                echo "Successfully ran python-semantic-release version"
-                exit 0
-              fi
+          if [ $? -eq 0 ]; then
+            echo "Successfully ran python-semantic-release version"
+            exit 0
+          fi
 
-              python-semantic-release changelog
-              git worktree add --orphan -b log yadm/worktree/log
+          python-semantic-release changelog
+          git worktree add --orphan -b log yadm/worktree/log
 
-              cp CHANGELOG.md yadm/worktree/log/CHANGELOG.md
-              cd yadm/worktree/log
-              git add CHANGELOG.md
-              git commit -m "docs: unreleased changelog update for ${{ github.sha }} ${{ github.ref }}"
-              git push -u origin log --force
+          cp CHANGELOG.md yadm/worktree/log/CHANGELOG.md
+          cd yadm/worktree/log
+          git add CHANGELOG.md
+          git commit -m "docs: unreleased changelog update for ${{ github.sha }} ${{ github.ref }}"
+          git push -u origin log --force
 
       - name: Update develop branch in a git worktree
         id: update-develop-branch
@@ -232,11 +233,11 @@ jobs:
 
           echo "## Python Semantic Release - GitHub Action" >> $SUMMARY_FILE
           echo ""  >> $SUMMARY_FILE
-          echo "Version: ${{ steps.semver.outputs.version }}" >> $SUMMARY_FILE
+          echo "Version: ${{ steps.semver-main.outputs.version }}" >> $SUMMARY_FILE
           echo ""  >> $SUMMARY_FILE
           printf "Tags: \n$(git tag -l)" >> $SUMMARY_FILE
           echo ""  >> $SUMMARY_FILE
-          echo "Released: ${{ steps.semver.outputs.released }}" >> $SUMMARY_FILE
+          echo "Released: ${{ steps.semver-non-main.outputs.released }}" >> $SUMMARY_FILE
           echo ""  >> $SUMMARY_FILE
           echo ""  >> $SUMMARY_FILE
           cat CHANGELOG.md >> $SUMMARY_FILE
