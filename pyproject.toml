@@ -44,6 +44,7 @@ commit_parser = "conventional"
 logging_use_named_masks = false
 no_git_verify = false
 tag_format = "v{version}"
+add_partial_tags = false
 upload_to_release = true
 
 [tool.semantic_release.commit_author]
@@ -84,11 +85,8 @@ autoescape = true
 exclude_commit_patterns = ["cleanup"]
 
 [tool.semantic_release.publish]
+dist_glob_patterns = ["logs/release_summary.md"]
 upload_to_vcs_release = true
-
-# [tool.semantic_release.remote.domain]
-# env = "PSR_REMOTE_DOMAIN"
-# default = "github.com"
 
 [tool.semantic_release.remote.token]
 env = "GITHUB_TOKEN"
