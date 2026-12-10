@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["tomlkit"]
+# ///
+"""Set type and domain in [tool.semantic_release.remote] based on the CI host."""
+
+import difflib
+import os
+import sys
+from pathlib import Path
+
+import tomlkit
+
+
+def resolve_remote() -> tuple[str, str]:
+    env = os.environ
+    if env.get("FORGEJO_ACTIONS") == "true":
+        domain = env.get("PSR_REMOTE_DOMAIN", "")
+        if not domain:
+            raise SystemExit(
+                "error: FORGEJO_ACTIONS=true but PSR_REMOTE_DOMAIN is not set"
+            )
+        return "gitea", domain
+    if env.get("GITHUB_ACTIONS") == "true" and "FORGEJO_ACTIONS" not in env:
+        return "github", "github.com"
+    raise SystemExit("error: neither Forgejo nor GitHub Actions detected")
+
+
+def main() -> int:
+    file = Path(sys.argv[1] if len(sys.argv) > 1 else "pyproject.toml")
+    remote_type, domain = resolve_remote()
+
+    original = file.read_text(encoding="utf-8")
+    doc = tomlkit.parse(original)
+
+    try:
+        remote = doc["tool"]["semantic_release"]["remote"]
+    except KeyError:
+        print(
+            f"error: [tool.semantic_release.remote] not found in {file}",
+            file=sys.stderr,
+        )
+        return 1
+
+    remote["type"] = remote_type
+    remote["domain"] = domain
+
+    updated = tomlkit.dumps(doc)
+    if updated == original:
+        print("no changes needed")
+        return 0
+
+    file.with_name(file.name + ".bak").write_text(original, encoding="utf-8")
+    file.write_text(updated, encoding="utf-8")
+
+    sys.stdout.writelines(
+        difflib.unified_diff(
+            original.splitlines(keepends=True),
+            updated.splitlines(keepends=True),
+            fromfile=f"{file}.bak",
+            tofile=str(file),
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

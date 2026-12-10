@@ -37,7 +37,7 @@ testpaths = ["yadm/tests"]
 [tool.semantic_release]
 version_toml = ["pyproject.toml:project.version"]
 assets = []
-build_command_env = ['FORGEJO_TOKEN']
+build_command_env = []
 build_command = 'bash yadm/self/pre-commit-test.sh'
 commit_message = "ci(semantic-release): automatic update - v{version}"
 commit_parser = "conventional"
@@ -58,6 +58,11 @@ default_bump_level = 0
 [tool.semantic_release.branches.main]
 match = "main|master|release"
 
+[tool.semantic_release.branches.dev]
+match = "develop|dev"
+
+
+
 [tool.semantic_release.changelog.default_templates]
 changelog_file = "CHANGELOG.md"
 output_format="md"
@@ -76,23 +81,21 @@ keep_trailing_newline = false
 extensions = []
 autoescape = true
 
-[tool.semantic_release.remote]
-name = "origin"
-ignore_token_for_push = true
-insecure = false
-
-[tool.semantic_release.remote.domain]
-env = "PSR_REMOTE_DOMAIN"
-default = "github.com"
-
-[tool.semantic_release.remote.type]
-env = "PSR_REMOTE_TYPE"
-default = "github"
-
-[tool.semantic_release.remote.token]
-env = "FORGEJO_TOKEN"
-default_env = "GITHUB_TOKEN"
+exclude_commit_patterns = ["cleanup"]
 
 [tool.semantic_release.publish]
 upload_to_vcs_release = true
 
+# [tool.semantic_release.remote.domain]
+# env = "PSR_REMOTE_DOMAIN"
+# default = "github.com"
+
+[tool.semantic_release.remote.token]
+env = "GITHUB_TOKEN"
+
+[tool.semantic_release.remote]
+type = "gitea"
+domain = "git.mishracloud.com"
+name = "origin"
+ignore_token_for_push = true
+insecure = false
