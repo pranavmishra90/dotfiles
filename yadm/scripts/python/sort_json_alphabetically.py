@@ -3,10 +3,12 @@
 #   "json5"
 # ]
 # ///
-import sys
 import os
-import json5
 import re
+import sys
+
+import json5
+
 
 def sort_keys_recursively(obj):
     if isinstance(obj, dict):
@@ -15,6 +17,7 @@ def sort_keys_recursively(obj):
         return [sort_keys_recursively(item) for item in obj]
     else:
         return obj
+
 
 if len(sys.argv) < 2:
     print("Usage: python sort_json_alphabetically.py <path-to-json-file>")
@@ -26,30 +29,30 @@ original_filename = os.path.basename(file_path)
 sorted_filename = f"sorted_{original_filename}"
 sorted_path = os.path.join(base_dir, sorted_filename)
 
-with open(file_path, 'r') as f:
+with open(file_path, "r") as f:
     data = json5.load(f)
 
 sorted_data = sort_keys_recursively(data)
 
-with open(sorted_path, 'w') as f:
+with open(sorted_path, "w") as f:
     json5.dump(sorted_data, f, indent=2)
 
 # Read the output for post-processing
-with open(sorted_path, 'r') as f:
+with open(sorted_path, "r") as f:
     content = f.read()
 
 # Remove trailing commas before } or ]
-content = re.sub(r',(\s*[\}\]])', r'\1', content)
+content = re.sub(r",(\s*[\}\]])", r"\1", content)
 
 # Double quote all keys (including nested)
 # This regex matches keys that are not quoted (before a colon, not preceded by // or inside quotes)
 content = re.sub(
-    r'(?m)^(?P<indent>\s*)(?P<key>[A-Za-z0-9_\-\.]+):',
+    r"(?m)^(?P<indent>\s*)(?P<key>[A-Za-z0-9_\-\.]+):",
     lambda m: f'{m.group("indent")}"{m.group("key")}":',
-    content
+    content,
 )
 
-with open(sorted_path, 'w') as f:
+with open(sorted_path, "w") as f:
     f.write(content)
 
 print(f"Sorted JSON written to {sorted_path}")
