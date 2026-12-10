@@ -2,19 +2,35 @@
 name = "dotfiles"
 description = "Pranav Mishra's Dotfiles, managed with yadm"
 version = "1.6.0"
-requires-python = ">=3.15,<3.16"
+requires-python = ">=3.14,<3.16"
 
 [dependency-groups]
 dev = [
-    "pre-commit>=4.6.2",
-    "pytest>=9.1.1",
-    "python-semantic-release>=10.6.1",
+  "python-semantic-release>=10.6.1",
+  {include-group = "lint"},
+  {include-group = "test"}
 ]
 
+lint = [
+  "pre-commit>=4.6.2",
+  "ruff",
+  "ty"
+]
+test = [
+  "pytest"
+]
+
+[tool.uv.dependency-groups]
+dev = {requires-python = ">=3.14"}
+
+# Lint
+[tool.ty.rules]
+unused-ignore-comment = "ignore"
+
+# Test
 [tool.pytest.ini_options]
 addopts = "-vv -s"
 testpaths = ["yadm/tests"]
-
 
 
 # Python Semantic Release Configuration
@@ -69,14 +85,12 @@ autoescape = true
 
 [tool.semantic_release.remote]
 name = "origin"
-type = "gitea"
-domain = "git.mishracloud.com"
-token = { env = "FORGEJO_TOKEN" }
+type = { env = "PSR_REMOTE_TYPE", default = "github" }
+domain = { env = "PSR_REMOTE_DOMAIN", default = "github.com"}
+token = { env = "FORGEJO_TOKEN", default_env = "GITHUB_TOKEN" }
 ignore_token_for_push = true
 insecure = false
 
 [tool.semantic_release.publish]
 upload_to_vcs_release = true
 
-[tool.ty.rules]
-unused-ignore-comment = "ignore"

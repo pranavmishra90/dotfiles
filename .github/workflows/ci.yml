@@ -46,10 +46,14 @@ jobs:
 
             echo "ACTION_TOKEN=$FORGEJO_TOKEN" >> "$GITHUB_ENV"
             echo "API_BASE_URL=https://git.mishracloud.com/api/v1" >> "$GITHUB_ENV"
+            echo "PSR_REMOTE_DOMAIN=git.mishracloud.com" >> "$GITHUB_ENV"
+            echo "PSR_REMOTE_TYPE=forgejo" >> "$GITHUB_ENV"
           else
             echo "FORGEJO_ACTIONS: ${FORGEJO_ACTIONS:-false}"
             echo "ACTION_TOKEN=$GITHUB_TOKEN" >> "$GITHUB_ENV"
             echo "API_BASE_URL=$GITHUB_API_URL" >> "$GITHUB_ENV"
+            echo "PSR_REMOTE_DOMAIN=github.com" >> "$GITHUB_ENV"
+            echo "PSR_REMOTE_TYPE=github" >> "$GITHUB_ENV"
           fi
 
       - name: Setup | Add SSH Key
