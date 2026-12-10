@@ -43,6 +43,11 @@ OPTION_CMDS = {
 
 HELP = __doc__.strip()
 
+STANDALONE_ENV = "SHCOMPAT_STANDALONE"
+LOGIN_FLAGS = {"bash": ["-l"], "zsh": ["-l"]}
+
+
+
 
 class ShellMarkers:
     """A pytest plugin that tags each test with the shell it runs under.
@@ -81,10 +86,9 @@ def _probe_copy(shell, tmp_path, extra):
     path.write_text(shell.target.read_text() + "\n" + extra + "\n")
     return path
 
-
 @dataclasses.dataclass(frozen=True)
 class Shell:
-    """One shell (bash or zsh) plus the file we are testing.
+    """One shell (bash or zsh) plus the context it runs in.
 
     A dataclass is a class that mainly stores data. The `@dataclasses.dataclass`
     line writes the usual boilerplate (__init__, __repr__) for us.
@@ -94,15 +98,32 @@ class Shell:
     name: str
     exe: str
     target: pathlib.Path
+    home: pathlib.Path      # $HOME for this shell
+    standalone: bool        # True = strict isolated mode, False = dotfiles mode
 
     @property
     def flags(self):
-        """Return the command-line flags that stop the shell reading user config files.
+        """Return the startup flags for this shell and mode.
 
-        bash uses --norc and --noprofile; zsh uses -f. These keep your
-        ~/.bashrc or ~/.zshrc from changing the test results.
+        Standalone mode skips rc and profile files (bash --norc --noprofile,
+        zsh -f). Dotfiles mode runs a login shell (-l) so the real profile
+        files load, the same way they do for you.
         """
-        return ["--norc", "--noprofile"] if self.name == "bash" else ["-f"]
+        if self.standalone:
+            return ["--norc", "--noprofile"] if self.name == "bash" else ["-f"]
+        return LOGIN_FLAGS[self.name]
+
+    @property
+    def env(self):
+        """Return the environment variables the shell process will see.
+
+        Standalone mode uses a minimal environment with a temporary HOME, so
+        the test can't pick up variables from your session. Dotfiles mode
+        passes through everything the caller has.
+        """
+        if self.standalone:
+            return {"PATH": "/usr/bin:/bin", "HOME": str(self.home), "TERM": "dumb"}
+        return dict(os.environ)
 
     def run(self, *args, cwd=None, interactive=False):
         """Run this shell with the given arguments and return the result.
@@ -118,11 +139,11 @@ class Shell:
             capture_output=True,
             text=True,
             timeout=TIMEOUT,
+            check=False,
             cwd=cwd,
             # No input from the terminal, so an interactive shell can't hang
             stdin=subprocess.DEVNULL,
-            # A minimal environment so user rc files and PATH quirks don't interfere
-            env={"PATH": "/usr/bin:/bin"},
+            env=self.env,
         )
 
     def script(self, text, **kwargs):
@@ -144,6 +165,14 @@ class Shell:
         # shlex.quote handles paths with spaces or special characters
         return self.script(f"source {shlex.quote(str(self.target))}\n{body}", **kwargs)
 
+@pytest.fixture(scope="session")
+def standalone():
+    return os.environ.get(STANDALONE_ENV) == "1"
+
+@pytest.fixture
+def home(standalone, tmp_path):
+    # Standalone gets a fresh empty HOME; dotfiles mode uses the real one
+    return tmp_path if standalone else pathlib.Path.home()
 
 @pytest.fixture(scope="session")
 def target():
@@ -157,17 +186,11 @@ def target():
 
 
 @pytest.fixture(params=SHELLS, ids=SHELLS)
-def shell(request, target):
-    """Provide a Shell object for each shell in SHELLS.
-
-    `params` makes pytest run every test that uses this fixture once per
-    shell. `ids` gives the runs readable names, such as test_is_silent[zsh].
-    If the shell isn't installed, the test is skipped instead of failing.
-    """
+def shell(request, target, standalone, home):
     exe = shutil.which(request.param)
     if exe is None:
         pytest.skip(f"{request.param} not installed")
-    return Shell(request.param, exe, target)
+    return Shell(request.param, exe, target, home, standalone)
 
 
 class TestSyntax:
