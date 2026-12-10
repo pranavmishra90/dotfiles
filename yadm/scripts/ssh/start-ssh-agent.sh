@@ -5,15 +5,30 @@
 # This script is intended to be sourced in ~/.common_profile (which is sourced by Bash or Zsh)
 # Located at ~/yadm/scripts/ssh/start-ssh-agent.sh
 
+# Save $0 at top level. Inside a zsh function, $0 is the function name, not the file.
+start_ssh_agent_script=$0
+
+# Decide once whether this file is being executed or sourced.
+# zsh sets $0 to the file path when sourcing, so ZSH_EVAL_CONTEXT is needed:
+# it is exactly "toplevel" only when the file is executed directly.
+start_ssh_agent_executed=0
+case "$start_ssh_agent_script" in
+*start-ssh-agent.sh | *start-ssh-agent.bash)
+  if [ -z "${ZSH_VERSION:-}" ] || [ "${ZSH_EVAL_CONTEXT:-}" = "toplevel" ]; then
+    start_ssh_agent_executed=1
+  fi
+  ;;
+esac
+
 load_start_ssh_agent_lib() {
   if [ -n "${YADM_ROOT:-}" ] && [ -f "$YADM_ROOT/functions/ssh/start-ssh-agent.lib.bash" ]; then
     . "$YADM_ROOT/functions/ssh/start-ssh-agent.lib.bash"
     return $?
   fi
 
-  case "$0" in
-  *start-ssh-agent.bash)
-    start_ssh_agent_script_dir=$(CDPATH= cd "$(dirname "$0")" 2>/dev/null && pwd) || return 1
+  case "$start_ssh_agent_script" in
+  *start-ssh-agent.bash | *start-ssh-agent.sh)
+    start_ssh_agent_script_dir=$(CDPATH= cd "$(dirname "$start_ssh_agent_script")" 2>/dev/null && pwd) || return 1
     start_ssh_agent_root=$(CDPATH= cd "$start_ssh_agent_script_dir/../.." 2>/dev/null && pwd) || return 1
     . "$start_ssh_agent_root/functions/ssh/start-ssh-agent.lib.bash"
     return $?
@@ -41,7 +56,7 @@ main() {
       start_ssh_agent_output_mode="verbose"
       ;;
     -h | --help)
-      echo "Usage: ${0##*/} [--quiet|--verbose]" >&2
+      echo "Usage: ${start_ssh_agent_script##*/} [--quiet|--verbose]"
       return 0
       ;;
     *)
@@ -61,13 +76,7 @@ main() {
 }
 
 is_executed_directly() {
-  case "$0" in
-  *start-ssh-agent.bash)
-    return 0
-    ;;
-  esac
-
-  return 1
+  [ "$start_ssh_agent_executed" = 1 ]
 }
 
 if is_executed_directly; then
