@@ -47,7 +47,7 @@ jobs:
             echo "ACTION_TOKEN=$FORGEJO_TOKEN" >> "$GITHUB_ENV"
             echo "API_BASE_URL=https://git.mishracloud.com/api/v1" >> "$GITHUB_ENV"
             echo "PSR_REMOTE_DOMAIN=git.mishracloud.com" >> "$GITHUB_ENV"
-            echo "PSR_REMOTE_TYPE=forgejo" >> "$GITHUB_ENV"
+            echo "PSR_REMOTE_TYPE=gitea" >> "$GITHUB_ENV"
           else
             echo "FORGEJO_ACTIONS: ${FORGEJO_ACTIONS:-false}"
             echo "ACTION_TOKEN=$GITHUB_TOKEN" >> "$GITHUB_ENV"
@@ -86,17 +86,18 @@ jobs:
           cat  .git/config
 
           echo "Configuring Git user and signing settings..."
-
-          git config user.email "195262995+facsimilab-bot@users.noreply.github.com"
-          git config user.name "FacsimiLab [Bot]"
-          git config user.signingkey "$FACSIMILAB_BOT_SSH_PUBKEY"
+          git config user.email "$GIT_COMMITTER_EMAIL"
+          git config user.name "$GIT_COMMITTER_NAME"
+          git config user.signingkey "$GIT_COMMITTER_SSH_PUBKEY"
           git config commit.gpgsign true
           git config gpg.program /bin/gpg
           git config gpg.format ssh
           git config tag.gpgsign true
           git config merge.verifySignatures false
         env:
-          FACSIMILAB_BOT_SSH_PUBKEY: ${{ secrets.FACSIMILAB_BOT_SSH_PUBKEY }}
+          GIT_COMMITTER_NAME: "FacsimiLab [Bot]"
+          GIT_COMMITTER_EMAIL: "195262995+facsimilab-bot@users.noreply.github.com"
+          GIT_COMMITTER_SSH_PUBKEY: ${{ secrets.FACSIMILAB_BOT_SSH_PUBKEY }}
 
 
       - name: List and delete pre-release tags
