@@ -139,6 +139,11 @@ jobs:
               echo "Installing python-semantic-release..."
               uv tool install python-semantic-release
 
+      - name: Determine PSR Remote Type and Domain
+        id: determine-psr-remote
+        run: |
+          uv run yadm/scripts/python/set-psr-remote pyproject.toml
+
       - name: Python Semantic Release - Main Branch
         id: semver-main
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
