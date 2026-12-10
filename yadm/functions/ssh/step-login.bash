@@ -25,10 +25,10 @@ step-login() {
   provisioner=""
   provisioner_password_file=""
 
-  if [ -f "/etc/step-ca/secrets/machine-bootstrap-password" ]; then
-    provisioner="machine-bootstrap"
-    provisioner_password_file="/etc/step-ca/secrets/machine-bootstrap-password"
-  fi
+  # if [ -f "/etc/step-ca/secrets/machine-bootstrap-password" ]; then
+  #   provisioner="machine-bootstrap"
+  #   provisioner_password_file="/etc/step-ca/secrets/machine-bootstrap-password"
+  # fi
 
   echo "Signing SSH certificate for user: $username with principals: ${principals[*]} and provisioner: $provisioner"
 
