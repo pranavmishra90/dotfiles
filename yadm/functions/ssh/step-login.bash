@@ -8,6 +8,7 @@ step-login() {
       "pranav"
       "person/pranav"
       "pranavmishra90"
+      "62562712+pranavmishra90@users.noreply.github.com"
     )
   else
     principals=(
