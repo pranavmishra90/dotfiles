@@ -32,6 +32,8 @@ jobs:
           fetch-tags: true
           submodules: false
           ref: ${{ github.sha }}
+          ssh-key: ${{ secrets.FACSIMILAB_BOT_SSHKEY }}
+          ssh-strict: false
 
       - name: Setup | Force correct release branch on workflow SHA
         run: |
