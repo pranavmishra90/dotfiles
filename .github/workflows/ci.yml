@@ -77,8 +77,6 @@ jobs:
           echo "SSH Agent Info:"
           ssh-add -l || echo "No identities added to the SSH agent."
 
-          ssh -T git@git-ssh.mishracloud.com
-
       - name: Git Configuration
         run: |
           set -x
