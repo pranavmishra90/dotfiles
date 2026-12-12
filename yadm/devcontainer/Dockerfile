@@ -1,4 +1,4 @@
-FROM ghcr.io/astral-sh/uv:python3.14-trixie@sha256:00c6beb41f4ceb136a7e28a48f9d7ded75f85f4e99bce30a6c89dffbd5d10d7c AS base
+FROM ghcr.io/astral-sh/uv:python3.14-trixie@sha256:33406fd828bc34efc6c914e8d8a1b7c073623341710b3a5783173fd89ff99a56 AS base
 
 
 RUN --mount=type=cache,sharing=locked,target=/var/cache/apt \
