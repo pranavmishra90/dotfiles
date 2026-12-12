@@ -1,7 +1,7 @@
 [project]
 name = "dotfiles"
 description = "Pranav Mishra's Dotfiles, managed with yadm"
-version = "1.6.0"
+version = "1.7.0"
 requires-python = ">=3.14,<3.16"
 
 [dependency-groups]
@@ -89,8 +89,8 @@ upload_to_vcs_release = true
 env = "GITHUB_TOKEN"
 
 [tool.semantic_release.remote]
-type = "gitea"
-domain = "git.mishracloud.com"
+type = "github"
+domain = "github.com"
 name = "origin"
 ignore_token_for_push = true
 insecure = false
