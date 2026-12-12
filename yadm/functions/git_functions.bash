@@ -1,7 +1,12 @@
 #!/bin/bash
 
 function gitpush() {
-	git push $1 $2
+  ARGS=("$@")
+  if [ ${#ARGS[@]} -eq 0 ]; then
+    git push
+  else
+    git push "${ARGS[@]}"
+  fi
 	git log --decorate --all --show-pulls --show-signature --max-count 1
 }
 

@@ -159,9 +159,6 @@ jobs:
       - name: Python Semantic Release - Main Branch
         id: semver-main
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
-        env:
-          GITEA_TOKEN: ${{ secrets.ACTION_TOKEN }}
-          FORGEJO_TOKEN: ${{ secrets.ACTION_TOKEN }}
         run: |
           set -e
 
@@ -181,9 +178,6 @@ jobs:
       - name: Python Semantic Release - Non-Release Branch
         id: semver-non-main
         if: github.ref != 'refs/heads/master'
-        env:
-          GITEA_TOKEN: ${{ secrets.ACTION_TOKEN }}
-          FORGEJO_TOKEN: ${{ secrets.ACTION_TOKEN }}
         run: |
           set -e
 
@@ -215,9 +209,6 @@ jobs:
       - name: Update develop branch in a git worktree
         id: update-develop-branch
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
-        env:
-          GITEA_TOKEN: ${{ secrets.ACTION_TOKEN }}
-          FORGEJO_TOKEN: ${{ secrets.ACTION_TOKEN }}
         run: |
           set -e
           echo "Updating develop branch in a git worktree..."
