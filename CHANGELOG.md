@@ -2,6 +2,265 @@
 
 <!-- version list -->
 
+## v1.7.0 (2026-12-12)
+
+### Bug Fixes
+
+- Add uv script frontmatter
+  ([`0d1ab45`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/0d1ab450746204ab92f46e5acebd1c540ae1ef4e))
+
+- Add validation steps to gen-long-cert. fix potential security issue changing echo to printf
+  ([`f2c19bb`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/f2c19bb6b0ca360e8b9472afa58b63463f346d3a))
+
+- Building the hostname array
+  ([`6575d0c`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/6575d0c41d143373ea3b42cb3e43979c744b5d77))
+
+- Change exit to return, so that it is source safe
+  ([`3c55dac`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/3c55dac7fe612d6b46c026b1fdaad8ef808c8650))
+
+- Correct shell version checks for zoxide and fzv initialization
+  ([`2f938c3`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/2f938c327f066c10a3e54aa31eb6855a0c5a7534))
+
+- Default SANS; allow specifying another provisioner even if machine bootstrap is available
+  ([`df16338`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/df1633843473f51328e75098332499962dc74d89))
+
+- Directory in test
+  ([`152b422`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/152b4223f79b4b8a85af0bad4cd5602639a35672))
+
+- Handle zsh multiline with SH_WORD_SPLIT disabled
+  ([`fb3c531`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/fb3c5311597b4d1647dfafb420d5070e105deeb4))
+
+- Improve script execution context handling in start-ssh-agent.sh for zsh shells
+  ([`f6d09a1`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/f6d09a154b7e8e7470929f7e06056b31b495333b))
+
+- Make source safe
+  ([`ef2f921`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/ef2f921beeaa86297f22b76896c78c453f0cef9e))
+
+- Prioritize user path for `go` over system `go`
+  ([`669be5b`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/669be5b809a867079cf878cde72d48268708f814))
+
+- Remove LOG_FILE definitions in this file so that it doesn't overwrite a definition when sourcing
+  ([`c3cbfb4`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/c3cbfb4d06118f6e24af9519ba64ff67a70dbad1))
+
+- Remove scripts from github repos as default trusted
+  ([`e212a04`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/e212a04893cbab1b8e7ba8156d6bab99ae2072a0))
+
+- Restore order of adding go to path
+  ([`7be91c7`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/7be91c709685d0728aa4e951961b3e5bec90ed27))
+
+- Shebang to /bin/env bash
+  ([`d2181b6`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/d2181b61d2468f1e786c8126e76550df9c319f52))
+
+- Ssh cert check in common_profile (WIP)
+  ([`5fb53d2`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/5fb53d2426fe7a2c687bbc9650c62f8042e1a984))
+
+- Subprocess check=false
+  ([`56593f1`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/56593f1de6d53fc0d356fd3b63a531acccd74123))
+
+- Top using machine bootstrap for step-login, as that generates a ssh host certificate only
+  ([#70](https://git.mishracloud.com/pranavmishra90/dotfiles/pulls/70),
+  [`0ce324f`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/0ce324f791ea6fd856cf31cdd0e7b4368d330705))
+
+- Use YADM_ROOT when sourcing functions
+  ([`62f3261`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/62f32610b6018b143b244bff2bb4340143d4cf11))
+
+- WIP error on boot
+  ([`0219fce`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/0219fce85ae2ce7fa5a0d7dd954268f989be0a5e))
+
+### Build System
+
+- Add healthcheck
+  ([`76a1760`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/76a17607f5128b9ebea1094f7fc8bf2c24f02a47))
+
+### Chores
+
+- Cleanup repeated step
+  ([`6fd01b4`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/6fd01b44009f2edae827982ebe3ac185c519acbf))
+
+- Cleanup vscode settings and extensions; remove mcp
+  ([`7fa7446`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/7fa7446497387046b852188e32bd5b8f1d7bc373))
+
+- Create .editorconfig
+  ([`c13704b`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/c13704b011c4c16366fd3618fd23b8ebb0121d77))
+
+- Print the temp cert
+  ([`90bf1da`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/90bf1da9d8e450f26ab84509f48398d92b978dfc))
+
+- Remove set terms
+  ([`89bc211`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/89bc2112d81d1cfad88b9e1ab2ebac678338d3cc))
+
+- Rename
+  ([`faf1d99`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/faf1d990f490564eb8c7b4028f04a8340ed53376))
+
+- Rename
+  ([`53cd046`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/53cd046cd530788ea1e3539f121cda36504712e3))
+
+- Rename Blackbox --> blackbox
+  ([`05d05bf`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/05d05bf6ca439315594273a228ae0963b72b9bf1))
+
+- Set vscode editor settings
+  ([`f2b47b6`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/f2b47b69e6aabe8c3e0dc7d3d4f0a5996e26cab0))
+
+- Temp comment out machine-bootstrap
+  ([`28d3771`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/28d3771d0d02076bd977eb056cc43690a709893d))
+
+- Track uv lock file
+  ([`15e9533`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/15e9533f9efab85bf37f55baadad9ad4d4d5d5fb))
+
+- **deps**: Update ghcr.io/astral-sh/uv:python3.14-trixie docker digest to 00c6beb
+  ([#65](https://git.mishracloud.com/pranavmishra90/dotfiles/pulls/65),
+  [`5e0dd93`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/5e0dd93872c320532f339122a30f41bdff449a91))
+
+- **deps**: Update ghcr.io/astral-sh/uv:python3.14-trixie docker digest to 6863df3
+  ([#64](https://git.mishracloud.com/pranavmishra90/dotfiles/pulls/64),
+  [`61eace6`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/61eace62733e1358fdc8e1aa02bcb161aa48cbab))
+
+- **deps**: Update ghcr.io/astral-sh/uv:python3.14-trixie docker digest to b7389fc
+  ([#66](https://git.mishracloud.com/pranavmishra90/dotfiles/pulls/66),
+  [`4674f0a`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/4674f0ac79c38aea701d7348d91735557a78e324))
+
+### Code Style
+
+- Format
+  ([`6def318`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/6def318e39cced960109f7ea07e705ab43c4621a))
+
+- Formatting
+  ([`78ab5a1`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/78ab5a155710233bb36bcaa326230176466c9a28))
+
+- Formatting
+  ([`083064a`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/083064a4e234503fb57d0a264f533055b870472e))
+
+- Indentation
+  ([`ab574d7`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/ab574d7f14584b9a1d7420b682f667d7328e3f4e))
+
+- Indentation to spaces
+  ([`499e4ae`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/499e4ae1b36b1051c824bb67cca8b34a7e48c02b))
+
+### Continuous Integration
+
+- Add a bash shebang at the top of the script, even though this script is sourced by both bash and
+  zshrc
+  ([`d0abaca`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/d0abaca0ea6b25193d8ccbadc718eb549f7d6436))
+
+- Add branch, remove forgejo restriction
+  ([`7ed6eb6`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/7ed6eb6ff1b586f0d9ae37e017b60d50f51ce54d))
+
+- Change to environment variables
+  ([`9336568`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/9336568f0bd553133a7a202e83bb0053adfb6334))
+
+- Dist_glob_patterns and partial tags
+  ([`4f857a2`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/4f857a27130a2a23a1a43f51db19fca56ee87967))
+
+- Dynamically set the PSR remote with the script yadm/scripts/python/set-psr-remote
+  ([`089c69e`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/089c69e5d419c09e0a41c2b81871187813b01e5a))
+
+- Fix check on github / forgejo actions
+  ([`7ed6eb6`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/7ed6eb6ff1b586f0d9ae37e017b60d50f51ce54d))
+
+- Fix conditionals for forgejo actions
+  ([`7ed6eb6`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/7ed6eb6ff1b586f0d9ae37e017b60d50f51ce54d))
+
+- Pull tags, no submodules; pause test.yml
+  ([`7ed6eb6`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/7ed6eb6ff1b586f0d9ae37e017b60d50f51ce54d))
+
+- Rename actions directory back got .github since there is a potential conflict on the forgejo LXC
+  ([`a2225f7`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/a2225f7f1e003b9fd727c5b30782d34eb59c9cb7))
+
+- Switch mira model order
+  ([`9ac6eee`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/9ac6eee3780fb7a7d9474e44d50ff63cd3e42659))
+
+- Test.yml forgejo_actions
+  ([`7ed6eb6`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/7ed6eb6ff1b586f0d9ae37e017b60d50f51ce54d))
+
+- Ty does not check the uv script frontmatter. but in a venv, it incorrectly states that it is not
+  required. Ignore such ty checks
+  ([`435595e`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/435595e400e760860b603601411acf5088fa586d))
+
+- Use env variables for forgejo vs github
+  ([`c595d54`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/c595d54e75fe641456a3e682e031bde5b36a9f84))
+
+- Uv cache hit check
+  ([`1d0c1b6`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/1d0c1b6c2adb937953c160f1d9c2442f79181929))
+
+### Features
+
+- Add a shell compatibility test suite
+  ([`2d05b05`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/2d05b05d424012ddb1644e08a0ffe75c7a9e8d19))
+
+- Add additional parameters to gen-long-cert, including hostname, fqdn, ip, etc
+  ([`9c7a01d`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/9c7a01dc28c4d540371017bbd11f6d8e97fba1d6))
+
+- Add custom mira
+  ([`beb47e1`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/beb47e1734bb30310365e22e73c298391b35d1f9))
+
+- Add forgejo signing key to trusted signers
+  ([`30ce85a`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/30ce85a9872183f37b0342910faa316a3f8b44ac))
+
+- Add GIT_COMMIT_AUTHOR env for PSR
+  ([`ba009b9`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/ba009b9ac62c8454af15498cadff7e5d40e70276))
+
+- Add shellcheckrc
+  ([`3917109`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/3917109acee43ee62bf6f11d0771fdff5c76ba64))
+
+- Add ssh session management script for key and certificate handling
+  ([`55072c5`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/55072c5fccb3c619e9c254b9f82056becc5ffa01))
+
+- Add symlink to gen-long-cert
+  ([`3fe7c6d`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/3fe7c6d026bb52108c76a4300aa806f2296a6e23))
+
+- Automatically add all IPs and fqdn to list of certificate principals
+  ([`8836cdf`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/8836cdfe0491e1267081b7f4c5abaae5ed397b28))
+
+- Create a function called step-login() which generates a Step SSH user cert
+  ([`0679a99`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/0679a99556ba34d7e5a2897b2a195f60f1a14c83))
+
+- Enhance shcompat script with standalone mode and spec support
+  ([`1f54908`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/1f549088f182f2500a19cecc82dd209ee5b0bf02))
+
+- Ignore worktree pattern for hermes
+  ([`7d4d73b`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/7d4d73b873d58567d07b5db2e19de15b74ec6098))
+
+- Improvements in ssh agent, adding keys, generating Step SSH certificates
+  ([`c9a1772`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/c9a1772f0e8f6616299e25580e61ddd09bde8dd6))
+
+- Major rework to the ssh-certificates in agent validation and pruning
+  ([`2be5808`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/2be58081602bbf05d12a45a9978b7f0d5db3db28))
+
+- Make a standalone (strict) vs user login env
+  ([`c087777`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/c0877779e4c629caae57cb0229038776118e9b17))
+
+- Script to dynamically set the PSR remote
+  ([`d2f37b2`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/d2f37b2f970a081d58c2a07e84378cebc5031144))
+
+- Set default umask to 077
+  ([`0d99c89`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/0d99c89a9fbb78b44bc4c515267df93a83c280b6))
+
+- Use a find function to loop over the bash function files
+  ([`7231a29`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/7231a296f662db7caff54d8907fdb38e9ccddf13))
+
+### Refactoring
+
+- Definition of env for REPO_ROOT/YADM_ROOT
+  ([`13f1604`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/13f1604f2e7aa7a5f7c67d1e5b87ff854f1b485c))
+
+- PSR settings to toml dot format
+  ([`3fc31a5`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/3fc31a59c0caee56a799e7527fbc0ca93d715e96))
+
+- SSH agent initialization and session management
+  ([`2f05bfc`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/2f05bfcae667ecc5c1505e65f4446ccc289d518c))
+
+### Testing
+
+- Add pytest workflow
+  ([`1d0c1b6`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/1d0c1b6c2adb937953c160f1d9c2442f79181929))
+
+- Create devcontainer for testing
+  ([`0a00fd7`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/0a00fd75ee49bd4440416c590d4adeb9b95f882d))
+
+- Set-psr-remote pytest
+  ([`5cc1dd1`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/5cc1dd15c4368d57f3bb26b000040ad2a15c23e6))
+
+
 ## v1.6.0 (2026-10-11)
 
 ### Bug Fixes
