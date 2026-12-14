@@ -11,6 +11,7 @@ on:
 
 env:
   UV_LINK_MODE: copy
+  UV_CONFIG_FILE: yadm/self/pyproject.toml
 
 concurrency:
   group: "${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}"
@@ -154,7 +155,7 @@ jobs:
       - name: Determine PSR Remote Type and Domain
         id: determine-psr-remote
         run: |
-          uv run --frozen yadm/scripts/python/set-psr-remote pyproject.toml
+          uv run --frozen yadm/scripts/python/set-psr-remote yadm/self/pyproject.toml
 
       - name: Python Semantic Release - Main Branch
         id: semver-main

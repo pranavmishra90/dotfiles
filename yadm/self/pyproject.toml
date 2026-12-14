@@ -32,7 +32,7 @@ testpaths = ["yadm/tests"]
 
 # Python Semantic Release Configuration
 [tool.semantic_release]
-version_toml = ["pyproject.toml:project.version"]
+version_toml = ["yadm/self/pyproject.toml:project.version"]
 assets = []
 build_command_env = []
 build_command = 'bash yadm/self/pre-commit-test.sh'
@@ -62,7 +62,7 @@ match = "develop|dev"
 
 
 [tool.semantic_release.changelog.default_templates]
-changelog_file = "CHANGELOG.md"
+changelog_file = "yadm/self/CHANGELOG.md"
 output_format="md"
 
 [tool.semantic_release.changelog.environment]
