@@ -208,7 +208,7 @@ alias active-python='~/yadm/scripts/python/active-python.sh'
 . "$YADM_ROOT/functions/ssh/start-ssh-agent.lib.bash"
 . "$YADM_ROOT/functions/ssh/ssh-certificates.lib.bash"
 . "$YADM_ROOT/functions/ssh/step-login.bash"
-. "$YADM_ROOT/functions/ssh/ssh-session.sh"
+. "$YADM_ROOT/functions/ssh/ssh-session.bash"
 
 if command -v ssh-agent >/dev/null 2>&1 && command -v ssh-add >/dev/null 2>&1; then
   bootstrap_ssh_agent >/dev/null 2>&1 || true
