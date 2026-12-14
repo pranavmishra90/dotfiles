@@ -18,9 +18,9 @@ if [[ "$SYSTEM_VARIANT" == "wsl" ]]; then
 
 elif [[ "$SYSTEM_VARIANT" == "lxc" || "$SYSTEM_VARIANT" == "lxc-libvirt" ]]; then
 		echo "Detected LXC/LXD environment"
-		yadm checkout lxc
+		yadm checkout lxc || true
 
 else
 		yadm checkout $hostname || echo "No specific branch for hostname '$hostname', trying develop"
-		yadm checkout develop || yadm checkout -B develop 
+		yadm checkout develop || yadm checkout -B develop
 fi
