@@ -44,7 +44,7 @@ else
   exit 1
 fi
 
-if [ systemd-detect-virt >/dev/null 2>&1 ]; then
+if command -v systemd-detect-virt >/dev/null 2>&1; then
   logger DEBUG "systemd-detect-virt is installed."
 
   # Determine the host information
@@ -293,18 +293,27 @@ else
     exit 0
 fi
 
-
-logger INFO "Restarting SSHD to apply the new configuration"
-systemctl restart sshd
-logger INFO "Restarting SSH service to apply the new configuration"
-systemctl restart ssh
+if systemctl cat ssh.service >/dev/null 2>&1; then
+  logger INFO "Restarting SSH service to apply the new configuration"
+  systemctl restart ssh
+  logger INFO "Checking SSH service status"
+  systemctl status ssh --no-pager
+else
+  logger WARNING "This OS is reporting that there is no systemd ssh.service. This can be expected on some distributions. Please check the SSHD configuration and restart the service manually if necessary."
+fi
 
 printf "\n\n"
-logger INFO "Checking SSHD status"
-systemctl status sshd --no-pager
 
-logger INFO "Checking SSH service status"
-systemctl status ssh --no-pager
+if systemctl cat sshd.service >/dev/null 2>&1; then
+  logger INFO "Restarting SSHD to apply the new configuration"
+  systemctl restart sshd
+  logger INFO "Checking SSHD status"
+  systemctl status sshd --no-pager
+else
+  logger WARNING "This OS is reporting that there is no systemd sshd.service. This can be expected on some distributions. Please check the SSHD configuration and restart the service manually if necessary."
+fi
+
+printf "\n\n"
 
 logger INFO "Completed SSH host provisioning and configuration."
 
