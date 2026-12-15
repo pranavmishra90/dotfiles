@@ -248,18 +248,6 @@ alias gpg-start='echo "Starting GPG" | gpg --clearsign'
 # Terminal setup
 #------------------------------------------------
 
-# Zoxide
-if [ -z "$BASH_VERSION" ]; then
-  if command -v zoxide >/dev/null 2>&1; then
-    eval "$(zoxide init bash)"
-  fi
-elif [ -z "$ZSH_VERSION" ]; then
-  if command -v zoxide >/dev/null 2>&1; then
-    eval "$(zoxide init zsh)"
-  fi
-else
-    echo "Unable to initialize zoxide: Unknown shell"
-fi
 
 # fzv
 
