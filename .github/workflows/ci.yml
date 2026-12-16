@@ -11,15 +11,14 @@ on:
 
 env:
   UV_LINK_MODE: copy
-  UV_CONFIG_FILE: yadm/self/pyproject.toml
+  PSR_REMOTE_DOMAIN: ${{ vars.PSR_REMOTE_DOMAIN || 'github.com' }}
 
 concurrency:
   group: "${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}"
   cancel-in-progress: true
 
 jobs:
-  continuous-integration:
-    name: Continuous Integration
+  pytest:
     runs-on: ubuntu-latest
 
     steps:
@@ -29,12 +28,10 @@ jobs:
       - name: Setup | Checkout Repository at workflow sha
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0
-          fetch-tags: true
+          fetch-depth: 1
           submodules: false
           ref: ${{ github.sha }}
-          ssh-key: ${{ secrets.FACSIMILAB_BOT_SSHKEY }}
-          ssh-strict: false
+
 
       - name: Setup | Force correct release branch on workflow SHA
         run: |
@@ -47,14 +44,10 @@ jobs:
           if [ "${FORGEJO_ACTIONS:-false}" = "true" ]; then
             echo "FORGEJO_ACTIONS: ${FORGEJO_ACTIONS:-false}"
             echo "Running in Forgejo Actions environment"
-
-            echo "ACTION_TOKEN=$FORGEJO_TOKEN" >> "$GITHUB_ENV"
-            echo "API_BASE_URL=https://git.mishracloud.com/api/v1" >> "$GITHUB_ENV"
-            echo "PSR_REMOTE_DOMAIN=git.mishracloud.com" >> "$GITHUB_ENV"
+            echo "API_BASE_URL=https://$PSR_REMOTE_DOMAIN/api/v1" >> "$GITHUB_ENV"
             echo "PSR_REMOTE_TYPE=gitea" >> "$GITHUB_ENV"
           else
             echo "FORGEJO_ACTIONS: ${FORGEJO_ACTIONS:-false}"
-            echo "ACTION_TOKEN=$GITHUB_TOKEN" >> "$GITHUB_ENV"
             echo "API_BASE_URL=$GITHUB_API_URL" >> "$GITHUB_ENV"
             echo "PSR_REMOTE_DOMAIN=github.com" >> "$GITHUB_ENV"
             echo "PSR_REMOTE_TYPE=github" >> "$GITHUB_ENV"
@@ -62,90 +55,40 @@ jobs:
 
           echo "CONCURRENCY_GROUP: ${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}"
 
-      - name: Setup | Add SSH Key
-        uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
-        with:
-          ssh-private-key: ${{ secrets.FACSIMILAB_BOT_SSHKEY }}
-
-      - name: Setup SSH Configuration
+      - name: Symlink pyproject.toml and uv.lock
+        id: symlink-pyproject
         run: |
-          echo "Setting up SSH configuration..."
-          mkdir -p ~/.ssh
-          touch ~/.ssh/config
-          echo "Host git-ssh.mishracloud.com" >> ~/.ssh/config
-          echo "  Port 22" >> ~/.ssh/config
-          echo "  User git" >> ~/.ssh/config
-          echo "  StrictHostKeyChecking no" >> ~/.ssh/config
-
-          echo "SSH Agent Info:"
-          ssh-add -l || echo "No identities added to the SSH agent."
-
-      - name: Git Configuration
-        run: |
-          set -x
-          echo "Configuring Git user and signing settings..."
-          echo $(whoami)
-          echo "Git config:"
-          cat  .git/config
-
-          echo "Configuring Git user and signing settings..."
-          git config user.email "$GIT_COMMITTER_EMAIL"
-          git config user.name "$GIT_COMMITTER_NAME"
-          git config user.signingkey "$GIT_COMMITTER_SSH_PUBKEY"
-          git config commit.gpgsign true
-          git config gpg.program /bin/gpg
-          git config gpg.format ssh
-          git config tag.gpgsign true
-          git config merge.verifySignatures false
-        env:
-          GIT_COMMITTER_NAME: "FacsimiLab [Bot]"
-          GIT_COMMITTER_EMAIL: "195262995+facsimilab-bot@users.noreply.github.com"
-          GIT_COMMITTER_SSH_PUBKEY: ${{ secrets.FACSIMILAB_BOT_SSH_PUBKEY }}
-
-      - name: List and delete pre-release tags
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
-        id: list_tags
-        # This must occur in one step. If it is broken into list, then delete, there will be a failure
-        run: |
-          echo "Searching for tags containing 'rc', 'main', 'beta', or 'alpha'..."
-          TAGS=$(git tag -l "*-rc*" "*-main*" "*-beta*" "*-alpha*")
-          echo "Found tags:"  >> $GITHUB_STEP_SUMMARY
-          echo "$TAGS"  >> $GITHUB_STEP_SUMMARY
-          echo $TAGS
-
-          if [ -z "$TAGS" ]; then
-            echo "No pre-release tags found."
-            echo "tags_to_delete=" > tags.log
-          else
-            echo "tags_to_delete=$TAGS" > tags.log
-
-            echo "Deleting local tags..."
-            echo $TAGS | xargs -n 1 git tag -d
-
-            echo "Deleting remote tags..."
-            for TAG in $TAGS; do
-              git push origin --delete $TAG || echo "Failed to delete $TAG from remote."
-            done
-          fi
-
-          echo "Completed deleting all pre-release tags." >> $GITHUB_STEP_SUMMARY
+          ln -s "$GITHUB_WORKSPACE/yadm/self/pyproject.toml" "$GITHUB_WORKSPACE/pyproject.toml"
+          ln -s "$GITHUB_WORKSPACE/yadm/self/uv.lock" "$GITHUB_WORKSPACE/uv.lock"
 
       - name: Setup UV
         id: setup-uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: latest-known
-          version-file: "pyproject.toml"
           require-checksums: true
           enable-cache: "true"
           cache-dependency-glob: |
-            **/uv.lock
+            ./uv.lock
+          activate-environment: true
+          venv-path: $GITHUB_WORKSPACE/.venv
 
-      - name: UV Cache Hit Check
-        if: steps.setup-uv.outputs.cache-hit == 'true'
+      - name: Debug python environment
         run: |
-          echo "Cache was restored"
-          echo "Cache key: ${{ steps.setup-uv.outputs.cache-key }}"
+          trap 'echo "ERROR line $LINENO: $BASH_COMMAND"; exit 1' ERR
+          set -e
+          echo "Python executable: $(which python)"
+          echo "UV Version: ${{ steps.setup-uv.outputs.uv-version }}"
+          echo "UV Path: ${{ steps.setup-uv.outputs.uv-path }}"
+          echo "UV venv: ${{ steps.setup-uv.outputs.venv }}"
+          echo "UV Python Version: ${{ steps.setup-uv.outputs.python-version }}"
+          echo "UV Cache Hit: ${{ steps.setup-uv.outputs.python-cache-hit }}"
+          echo "Environment Variables:"
+          echo "UV_PYTHON: $UV_PYTHON"
+          echo "VIRTUAL_ENV: $VIRTUAL_ENV"
+          echo "UV Cache Directory: $UV_CACHE_DIR"
+          echo "PATH: $PATH"
+
 
       - name: Install Python-Semantic-Release
         run: |
@@ -155,7 +98,7 @@ jobs:
       - name: Determine PSR Remote Type and Domain
         id: determine-psr-remote
         run: |
-          uv run --frozen yadm/scripts/python/set-psr-remote yadm/self/pyproject.toml
+          uv run --frozen yadm/scripts/python/set-psr-remote pyproject.toml
 
       - name: Python Semantic Release - Main Branch
         id: semver-main
