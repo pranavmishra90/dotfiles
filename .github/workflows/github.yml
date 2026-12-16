@@ -8,6 +8,7 @@ on:
       - ci/github
   workflow_dispatch:
 
+
 concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: true
@@ -20,15 +21,20 @@ env:
 
 jobs:
 
+  psr:
+    name: PSR | Semantic Release
+    uses: ./.github/workflows/ci.yml
+
+
   push-to-github:
     name: Push to GitHub
-
     if: >-
       github.server_url != 'https://github.com' &&
       (
         github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' ||
         startsWith(github.ref, 'refs/heads/ci/')
       )
+    needs: psr
     runs-on: ubuntu-latest
     env:
       TARGET_URL: git@github.com:${{ github.repository }}.git
