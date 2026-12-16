@@ -26,7 +26,7 @@ jobs:
     if: >-
       github.server_url != 'https://github.com' &&
       (
-        github.ref == 'refs/heads/main' ||
+        github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' ||
         startsWith(github.ref, 'refs/heads/ci/')
       )
     runs-on: ubuntu-latest
