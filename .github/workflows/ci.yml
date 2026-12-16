@@ -144,7 +144,7 @@ jobs:
           python-semantic-release changelog
           git worktree add --orphan -b log yadm/worktree/log
 
-          cp CHANGELOG.md yadm/worktree/log/CHANGELOG.md
+          cp yadm/self/CHANGELOG.md yadm/worktree/log/CHANGELOG.md
           cd yadm/worktree/log
           git add CHANGELOG.md
           git commit -m "docs: unreleased changelog update for ${{ github.sha }} ${{ github.ref }}"
@@ -168,10 +168,10 @@ jobs:
           echo ""  >> $SUMMARY_FILE
           printf "Tags: \n$(git tag -l)" >> $SUMMARY_FILE
           echo ""  >> $SUMMARY_FILE
-          echo "Released: ${{ steps.semver-non-main.outputs.released }}" >> $SUMMARY_FILE
+          echo "Released: ${{ steps.semver-main.outputs.released }}" >> $SUMMARY_FILE
           echo ""  >> $SUMMARY_FILE
           echo ""  >> $SUMMARY_FILE
-          cat CHANGELOG.md >> $SUMMARY_FILE
+          cat yadm/self/CHANGELOG.md >> $SUMMARY_FILE
 
           ls -lahg logs
 
