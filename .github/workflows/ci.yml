@@ -14,7 +14,7 @@ env:
   PSR_REMOTE_DOMAIN: ${{ vars.PSR_REMOTE_DOMAIN || 'github.com' }}
 
 concurrency:
-  group: "${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}"
+  group: "semantic-release @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}"
   cancel-in-progress: true
 
 jobs:
@@ -52,7 +52,13 @@ jobs:
             echo "PSR_REMOTE_TYPE=github" >> "$GITHUB_ENV"
           fi
 
-          echo "CONCURRENCY_GROUP: ${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}"
+      - name: Debug | GitHub Context
+        if: github.server_url != 'https://github.com'
+        env:
+          GITHUB_CONTEXT: ${{ toJson(github) }}
+        run: |
+          echo "GitHub Context:"
+          echo "$GITHUB_CONTEXT" | jq
 
       - name: Symlink pyproject.toml and uv.lock
         id: symlink-pyproject
