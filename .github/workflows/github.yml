@@ -1,0 +1,116 @@
+name: Update GitHub Mirror
+
+on:
+  push:
+    branches:
+      - master
+      - main
+      - ci/github
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+env:
+  SSH_FORGEJO_DOMAIN: ${{ vars.SSH_FORGEJO_DOMAIN }}
+  SSH_FORGEJO_HOST_PUBKEY: ${{ secrets.SSH_FORGEJO_HOST_PUBKEY }}
+  SSH_FORGEJO_KNOWN_HOSTS_B64: ${{ vars.SSH_FORGEJO_KNOWN_HOSTS_B64 }}
+  VERBOSE_DEBUG: true
+
+jobs:
+
+  push-to-github:
+    name: Push to GitHub
+
+    if: >-
+      github.server_url != 'https://github.com' &&
+      (
+        github.ref == 'refs/heads/main' ||
+        startsWith(github.ref, 'refs/heads/ci/')
+      )
+    runs-on: ubuntu-latest
+    env:
+      TARGET_URL: git@github.com:${{ github.repository }}.git
+
+    steps:
+      - name: Setup | Add SSH Key
+        uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.FACSIMILAB_BOT_SSHKEY }}
+
+      - name: Setup | SSH Config with Known Hosts
+        uses: pranavmishra90/setup-forgejo-ssh@main
+        with:
+          ssh-host: ${{ vars.SSH_FORGEJO_DOMAIN }}
+          known-hosts-b64: ${{ env.SSH_FORGEJO_KNOWN_HOSTS_B64 }}
+          expected-fingerprints: |
+            256 SHA256:s82t9cJoC5oqy2aLTG6fSutCsmNZ+2Te/irYu6yX3yk ${{ vars.SSH_FORGEJO_DOMAIN }} (ED25519)
+            256 SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU github.com (ED25519)
+
+
+      - name: Setup | Verify SSH access to target repository
+        run: |
+          set -euo pipefail
+          # fail early on auth or host key problems
+          echo "TARGET_URL: $TARGET_URL" | sed 's/./& /g'
+          git ls-remote "$TARGET_URL" > /dev/null
+          echo "Successfully accessed the target repository."
+
+      - name: Setup | Checkout Repository at workflow sha
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Git Configuration
+        run: |
+          if $VERBOSE_DEBUG; then
+            echo "Current status of the repository:"
+            echo "User: $(whoami)"
+            echo "PWD: $(pwd)"
+            echo "Git config before making changes:"
+            cat  .git/config || echo "No .git/config found."
+          fi
+
+          echo "Configuring Git user and signing settings..."
+          set -x
+          git config user.email "$GIT_COMMITTER_EMAIL"
+          git config user.name "$GIT_COMMITTER_NAME"
+          git config user.signingkey "$GIT_COMMITTER_SSH_PUBKEY"
+          git config commit.gpgsign true
+          git config gpg.program /bin/gpg
+          git config gpg.format ssh
+          git config tag.gpgsign true
+          git config merge.verifySignatures false
+          set +x
+
+          if $VERBOSE_DEBUG; then
+            echo "Git config after making changes:"
+            cat "$GITHUB_WORKSPACE/.git/config" || echo "No $GITHUB_WORKSPACE/.git/config found after configuration."
+          fi
+        env:
+          GIT_COMMITTER_NAME: "FacsimiLab [Bot]"
+          GIT_COMMITTER_EMAIL: "195262995+facsimilab-bot@users.noreply.github.com"
+          GIT_COMMITTER_SSH_PUBKEY: ${{ secrets.FACSIMILAB_BOT_SSH_PUBKEY }}
+          VERBOSE_DEBUG: ${{ env.VERBOSE_DEBUG }}
+
+
+      - name: Adjust Git remote from HTTPS to target SSH URL
+        run: |
+          set -euo pipefail
+          echo "Adjusting Git remote to a target SSH URL..."
+          git remote set-url origin "$TARGET_URL"
+          git remote -v
+
+      - name: "Default Branches: Push to GitHub Mirror"
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        run: |
+          set -euo pipefail
+          git push -v "$TARGET_URL" "HEAD:${{ github.ref_name }}"
+
+      - name: "CI Branches: Force Push to GitHub Mirror"
+        if: startsWith(github.ref, 'refs/heads/ci/')
+        run: |
+          set -euo pipefail
+          git push -v "$TARGET_URL" "HEAD:${{ github.ref_name }}" --force
