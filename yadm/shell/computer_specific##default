@@ -9,3 +9,10 @@
 #----------------------------------------------------------------------
 
 export GIT_COMMIT_AUTHOR="Pranav Kumar Mishra <62562712+pranavmishra90@users.noreply.github.com>"
+
+alias rustscan='docker run -it \
+                --rm \
+                --name rustscan \
+                -v /home/pranav/.config/rustscan/.rustscan.toml:/home/rustscan/.rustscan.toml \
+                --ulimit nofile=5000:5000 \
+                rustscan/rustscan:2.1.1'
