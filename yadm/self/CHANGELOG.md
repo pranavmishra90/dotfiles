@@ -2,6 +2,33 @@
 
 <!-- version list -->
 
+## v1.8.0 (2026-12-19)
+
+### Continuous Integration
+
+- Add main and master as default branch conditions
+  ([`679b12a`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/679b12a259af77a789c899bf4aad0fc03437121e))
+
+- Call the ci.yml workflow from github.yml
+  ([#75](https://git.mishracloud.com/pranavmishra90/dotfiles/pulls/75),
+  [`558ea57`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/558ea579f13e86b38a4c8c3818525263cfb92d55))
+
+- Fix changelog path
+  ([`beadd1f`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/beadd1fb89e7325b4dc20ae0d2bd303d0f880746))
+
+- Push from Forgejo to GitHub over SSH
+  ([#74](https://git.mishracloud.com/pranavmishra90/dotfiles/pulls/74),
+  [`6ab7930`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/6ab7930c2dc4eb0d68b60d8da5f255f2cfb48409))
+
+### Features
+
+- Add rustscan - The Modern Port Scanner
+  ([`fd7c53e`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/fd7c53e8b4960ff3bc64e8dc52a1e2660ab21a0b))
+
+- Store wakatime cred outside of repo, and link
+  ([`7aa5d68`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/7aa5d686faa79b226187474731b47f984f547b9c))
+
+
 ## v1.7.0 (2026-12-12)
 
 ### Bug Fixes
