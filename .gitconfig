@@ -55,8 +55,12 @@
   showSignature = true
 
 
-# Notes
+# Default origin settings
 [remote "origin"]
+  # Origin is typically a GitHub / Forgejo repository,
+  # so we will supress the annex warning by default
+  annex-ignore = true
+  # Get / push notes by default
   fetch = +refs/notes/*:refs/notes/*
 
 # Credentials and Certificates
