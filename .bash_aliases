@@ -18,6 +18,10 @@ color_my_prompt
 # PATH
 export PATH=$HOME/.local/bin:$PATH
 
+# GPG TTY
+GPG_TTY=$(tty)
+export GPG_TTY
+
 
 # Alias Bash
 #----------------
@@ -26,7 +30,10 @@ alias zsh='exec zsh'
 alias editbash='nano ~/.bash_aliases'
 alias sourcebash='source ~/.bashrc'
 
-source ~/.common_profile
 
-GPG_TTY=$(tty)
-export GPG_TTY
+
+# Common Profile
+#----------------
+if [ -f "$HOME/.common_profile" ]; then
+  source "$HOME/.common_profile"
+fi
