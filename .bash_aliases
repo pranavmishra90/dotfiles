@@ -29,11 +29,3 @@ alias zsh='exec zsh'
 
 alias editbash='nano ~/.bash_aliases'
 alias sourcebash='source ~/.bashrc'
-
-
-
-# Common Profile
-#----------------
-if [ -f "$HOME/.common_profile" ]; then
-  source "$HOME/.common_profile"
-fi
