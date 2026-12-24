@@ -14,12 +14,23 @@ esac
 
 # Source system-wide bashrc if it exists
 if [ -f /etc/bash.bashrc ]; then
-		# Debian based systems
-    . /etc/bash.bashrc
+  # Debian based systems
+  . /etc/bash.bashrc
 elif [ -f /etc/bashrc ]; then
-		# RHEL based systems
-    . /etc/bashrc
+  # RHEL based systems
+  . /etc/bashrc
 fi
+
+# If a server or container uses ~/.bashrc.d, source them
+if [ -d ~/.bashrc.d ]; then
+  for rc in ~/.bashrc.d/*; do
+    if [ -f "$rc" ]; then
+      . "$rc"
+    fi
+  done
+fi
+unset rc
+
 
 # don't put duplicate lines or lines starting with space in the history.
 # See bash(1) for more options
