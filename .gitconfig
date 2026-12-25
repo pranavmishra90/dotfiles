@@ -42,6 +42,9 @@
 
 [gpg "ssh"]
   allowedSignersFile = ~/.ssh/allowed_signers
+
+  # ~/.local/bin/git-signing-key: Dynamically determine the signing key
+  # from the SSH Agent with fallback to a local key
   defaultKeyCommand = git-signing-key
 
 [tag]
@@ -83,7 +86,6 @@
 
 
 # Git LFS, Git Annex, and Datalad
-
 [filter "lfs"]
   clean = git-lfs clean -- %f
   smudge = git-lfs smudge -- %f
@@ -98,7 +100,7 @@
   fscknudge = false
 
 [annex "security"]
-  allowed-ip-addresses = 192.168.0.14 192.168.0.20
+  allowed-ip-addresses = 10.1.10.14 192.168.0.20
 
 [datalad "ui"]
   suppress-similar-results = off
