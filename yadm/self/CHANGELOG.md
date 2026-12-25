@@ -2,6 +2,49 @@
 
 <!-- version list -->
 
+## v1.9.0 (2026-12-25)
+
+### Bug Fixes
+
+- Use git.branch.autoSetupMerge=simple to prevent auto pushing to the local branch you checked out
+  from
+  ([`1a7f184`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/1a7f1848d6256283186b11eb61502dc8357f2045))
+
+### Chores
+
+- Remove unused extensions
+  ([`8e1b0d3`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/8e1b0d3a21231841881599eaedb7671a3e66b857))
+
+### Code Style
+
+- Sourcing .common_profile
+  ([`6e3bb32`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/6e3bb32bfc3a713828635b2706b2d13c3d005e52))
+
+### Continuous Integration
+
+- Comment out debugging the forgejo 'github context'
+  ([`a00e6eb`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/a00e6eb1384a444d0508d4116fa1462e8a9bbc69))
+
+- Debug github context
+  ([`cc0cd3c`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/cc0cd3cd04f348fbff491524eea81b7e067535f7))
+
+### Features
+
+- Look for a ~/.bashrc.d and source if present
+  ([`07afade`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/07afade1a6c65e0ac734f44eacc58e52c24354d7))
+
+- Supress the standard warnings that git annex outputs for origin not having an annex capability
+  ([`4014799`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/40147998bdb1927cbad22a2289a8f7be16c0566c))
+
+- Update allowed_signers
+  ([`ae50c34`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/ae50c34a99cf6a6f76b82961cbba7177210a1707))
+
+### Refactoring
+
+- Move .common_profile out of .bash_aliases and into .bashrc directly
+  ([`f5fd4dc`](https://git.mishracloud.com/pranavmishra90/dotfiles/commit/f5fd4dcd508523ca4e719b4533219b68ea071bb9))
+
+
 ## v1.8.0 (2026-12-19)
 
 ### Continuous Integration
